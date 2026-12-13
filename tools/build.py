@@ -116,9 +116,9 @@ def head(title, desc, current=''):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=9">
-  <link rel="stylesheet" href="./fx/magnetic.css?v=9">
-  <link rel="stylesheet" href="./fx/spotlight.css?v=9">
+  <link rel="stylesheet" href="./styles.css?v=10">
+  <link rel="stylesheet" href="./fx/magnetic.css?v=10">
+  <link rel="stylesheet" href="./fx/spotlight.css?v=10">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>

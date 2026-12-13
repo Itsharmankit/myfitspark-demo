@@ -273,17 +273,18 @@
 
   // ---------- Motion that only runs when the reader allows it ----------
   const mm = gsap.matchMedia();
+  const STACK = '(prefers-reduced-motion: no-preference) and (min-width: 60.01rem)';
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     const title = document.querySelector('.hero__title, .page-title');
     const follow = $$('.hero__lede, .hero .actions, .phead .lede, .phead .actions');
     document.fonts.ready.then(() => {
       if (title) SplitText.create(title, {
-        type: 'lines', mask: 'lines', autoSplit: true,
+        type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
         onSplit: self => gsap.from(self.lines, { yPercent: 110, duration: 1, delay: title.matches('.hero__title') ? 0.7 : 0, stagger: 0.08, ease: 'power4.out' }),
       });
       // Section headings rise line by line as they reach the reader
       $$('.section-title:not(.visually-hidden), .story__title').forEach(h => SplitText.create(h, {
-        type: 'lines', mask: 'lines', autoSplit: true,
+        type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
         onSplit: self => gsap.from(self.lines, { yPercent: 110, duration: 1, stagger: 0.1, ease: 'power4.out', scrollTrigger: { trigger: h, start: 'top 90%', once: true } }),
       }));
       if (follow.length) gsap.from(follow, { autoAlpha: 0, y: 16, duration: 0.7, delay: document.querySelector('.hero__title') ? 1 : 0.35, stagger: 0.12, ease: 'power2.out' });
@@ -346,7 +347,7 @@
     }
 
     // The one reveal: cards and tiles rise in groups, their photos settling from a zoom
-    const reveal = $$('[data-reveal]');
+    const reveal = $$('[data-reveal]').filter(el => !(el.matches('.feature') && matchMedia(STACK).matches)); // stacked features move by pinning instead
     if (reveal.length) {
       gsap.set(reveal, { opacity: 0, y: 60 }); // opacity, not autoAlpha: lazy images inside visibility:hidden never load
       ScrollTrigger.batch(reveal, {
@@ -358,6 +359,21 @@
         },
       });
     }
+  });
+
+  // Product features as stacked cards: each pins under the bars and the next slides over it (desktop only)
+  mm.add(STACK, () => {
+    const cards = $$('.features .feature');
+    if (cards.length < 2) return;
+    const wrap = cards[0].parentElement;
+    const last = cards[cards.length - 1];
+    const top = () => `top ${stickyOffset() + 24}px`;
+    wrap.classList.add('is-stacked');
+    cards.slice(0, -1).forEach((card, i) => {
+      ScrollTrigger.create({ trigger: card, start: top, endTrigger: last, end: top, pin: true, pinSpacing: false });
+      gsap.to(card, { scale: 0.92, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: top, scrub: true } });
+    });
+    return () => wrap.classList.remove('is-stacked');
   });
 
   // Cards and lineup columns: the product turns toward the pointer (mouse and trackpad only)

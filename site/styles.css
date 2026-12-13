@@ -3,8 +3,8 @@
  * axes: light/grotesk-sans/cool · posture: poster · job: buy · surface: absolute · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, the showroom grammar is DJI's; the argument is the brand's own line, true specs, made the centre of the page as the compare and the story tile */
 /* Hallmark · waive 7b · DESIGN.md canvas is #ffffff and product cut-outs are shot on white · a tinted base would show a box around every render */
-@import url("./tokens.css?v=9");
-@import url("./base.css?v=9");
+@import url("./tokens.css?v=10");
+@import url("./base.css?v=10");
 
 :root {
   --nav-h: 64px;
@@ -519,3 +519,9 @@ main:has(> .hero:first-child, > .story--page:first-child) { padding-block-start:
 /* Lenis smooth scroll (lenis.css, the two rules this site needs) */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* SplitText line masks clip at the line box; give descenders (g, p, y) room without moving the text */
+[class*="line-mask"] { padding-block-end: 0.2em; margin-block-end: -0.2em; }
+
+/* Stacked feature cards (main.js adds .is-stacked on desktop with motion allowed): opaque so each covers the last */
+.features.is-stacked .feature { min-height: 70vh; padding: var(--space-2xl); background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-float); transform-origin: 50% 0; }
