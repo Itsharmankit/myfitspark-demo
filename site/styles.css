@@ -3,8 +3,8 @@
  * axes: light/grotesk-sans/cool · posture: poster · job: buy · surface: absolute · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, the showroom grammar is DJI's; the argument is the brand's own line, true specs, made the centre of the page as the compare and the story tile */
 /* Hallmark · waive 7b · DESIGN.md canvas is #ffffff and product cut-outs are shot on white · a tinted base would show a box around every render */
-@import url("./tokens.css?v=12");
-@import url("./base.css?v=12");
+@import url("./tokens.css?v=13");
+@import url("./base.css?v=13");
 
 :root {
   --nav-h: 64px;
@@ -54,7 +54,7 @@ body { letter-spacing: var(--tracking-body); }
 .text-link:hover { text-decoration: underline; }
 .text-link:active { color: var(--color-accent-active); }
 
-.section-title { font-size: var(--text-section); font-weight: 600; letter-spacing: var(--tracking-display); line-height: 1.1; }
+.section-title { font-size: var(--text-section); font-weight: 600; letter-spacing: var(--tracking-display); line-height: 1.15; }
 
 /* ---------- Announcement bar and nav ---------- */
 .announce { background: var(--color-paper-3); color: var(--color-ink); font-size: var(--text-sm); }
@@ -99,7 +99,7 @@ main:has(> .hero:first-child, > .story--page:first-child) { padding-block-start:
 .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--color-scrim-top) 0, var(--color-scrim-0) 200px), linear-gradient(20deg, var(--color-scrim) 0%, var(--color-scrim-0) 55%); } /* top band keeps the clear nav legible over bright sky */
 .hero__inner { display: flex; align-items: flex-end; padding-block-end: var(--space-3xl); }
 .hero__copy { display: grid; gap: var(--space-md); max-width: 36rem; }
-.hero__title { font-size: var(--text-display); color: var(--color-on-photo); line-height: 1.04; max-width: 12ch; }
+.hero__title { font-size: var(--text-display); color: var(--color-on-photo); line-height: 1.15; max-width: 12ch; }
 .hero__lede { font-size: var(--text-lead); line-height: 1.4; color: var(--color-on-photo); max-width: 34ch; }
 .hero .actions { margin-block-start: var(--space-xs); }
 
@@ -146,7 +146,7 @@ main:has(> .hero:first-child, > .story--page:first-child) { padding-block-start:
 .story__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
 .story::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--color-scrim) 0%, var(--color-scrim-0) 70%); }
 .story__inner { display: grid; align-content: center; gap: var(--space-lg); padding-block: var(--space-3xl); }
-.story__title { font-size: var(--text-display-s); color: var(--color-media-ink); max-width: 14ch; }
+.story__title { font-size: var(--text-display-s); color: var(--color-media-ink); max-width: 14ch; line-height: 1.15; }
 .story__text { font-size: var(--text-lead); line-height: 1.45; max-width: 45ch; color: var(--color-media-ink); }
 .story__facts { display: flex; gap: var(--space-2xl); margin: var(--space-md) 0 0; }
 .story__facts div { display: flex; flex-direction: column-reverse; gap: var(--space-2xs); }
@@ -250,7 +250,7 @@ main:has(> .hero:first-child, > .story--page:first-child) { padding-block-start:
 .col__name a:hover, .card__name a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
 .col__name a:active, .card__name a:active { color: var(--color-ink-2); }
 
-.page-title { font-size: var(--text-display-s); line-height: 1.08; letter-spacing: var(--tracking-display); overflow-wrap: break-word; min-width: 0; }
+.page-title { font-size: var(--text-display-s); line-height: 1.15; letter-spacing: var(--tracking-display); overflow-wrap: break-word; min-width: 0; }
 .lede { font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); max-width: 40ch; }
 .aside { margin-block-start: var(--space-sm); color: var(--color-ink-2); max-width: 32ch; }
 .prose p { font-size: var(--text-lead); line-height: 1.5; color: var(--color-ink-2); max-width: 60ch; margin: 0 0 var(--space-md); }
@@ -523,8 +523,8 @@ html.lenis, html.lenis body { height: auto; }
 /* SplitText line masks clip at the line box; give descenders (g, p, y) room without moving the text */
 [class*="line-mask"] { padding-block-end: 0.2em; margin-block-end: -0.2em; }
 
-/* Stacked feature cards (main.js adds .is-stacked on desktop with motion allowed): opaque so each covers the last */
-.features.is-stacked .feature { min-height: min(70vh, var(--stack-room)); max-height: var(--stack-room); overflow: hidden; padding: var(--space-2xl); background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-float); transform-origin: 50% 0; }
+/* Stacked feature cards, a sticky stage (main.js adds .is-stacked on desktop with motion allowed): opaque so each covers the last */
+.features.is-stacked .feature { position: sticky; top: var(--stack-top); min-height: min(70vh, var(--stack-room)); max-height: var(--stack-room); overflow: hidden; padding: var(--space-2xl); background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-float); transform-origin: 50% 0; }
 
 .features.is-stacked .feature__img { max-height: calc(var(--stack-room) - 2 * var(--space-2xl)); object-fit: contain; }
 

@@ -153,7 +153,9 @@
   window.addEventListener('storage', e => { if (e.key === KEY) { paintCount(); if (list) renderCart(); } });
 
   // ---------- Preloader and page transitions (one curtain; the head script decides if it starts down) ----------
+  let smooth = null; // Lenis, once created below; paused while the curtain covers the page
   const lift = () => requestAnimationFrame(() => {
+    if (smooth) smooth.start();
     root.classList.remove('is-covered', 'is-loading');
     root.classList.add('is-lifted');
   });
@@ -189,6 +191,8 @@
   // Smooth scroll: GSAP's ticker drives Lenis (autoRaf off, or the page scrolls twice a frame). Off for reduced motion.
   const lenis = window.Lenis && !reduce() ? new Lenis({ autoRaf: false, lerp: 0.1 }) : null;
   if (lenis) {
+    smooth = lenis;
+    if (root.classList.contains('is-covered')) lenis.stop();
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -363,6 +367,12 @@
       gsap.from('.phero__copy > :not(h1)', { opacity: 0, y: 16, duration: 0.7, delay: 0.3, stagger: 0.07, ease: 'power2.out' });
     }
 
+    // Product and story photos open from the bottom edge up as they arrive
+    $$('.feature__img, .story__card .story__media').forEach(el => gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, {
+      clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power4.out',
+      scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+    }));
+
     // Buyer reviews: each card rises in turn, the avatar pops, the bubble springs from its corner, then the words land
     const chats = $$('.chat');
     if (chats.length) {
@@ -378,7 +388,7 @@
     }
 
     // The one reveal: cards and tiles rise in groups, their photos settling from a zoom
-    const reveal = $$('[data-reveal]').filter(el => !(el.matches('.feature') && matchMedia(STACK).matches)); // stacked features move by pinning instead
+    const reveal = $$('[data-reveal]').filter(el => !(el.matches('.feature') && matchMedia(STACK).matches)); // stacked features move by sticking instead
     if (reveal.length) {
       gsap.set(reveal, { opacity: 0, y: 60 }); // opacity, not autoAlpha: lazy images inside visibility:hidden never load
       ScrollTrigger.batch(reveal, {
@@ -392,20 +402,21 @@
     }
   });
 
-  // Product features as stacked cards: each pins under the bars and the next slides over it (desktop only)
+  // Product features as stacked cards: each sticks under the bars and the next slides over it (desktop only)
   mm.add(STACK, () => {
     const cards = $$('.features .feature');
     if (cards.length < 2) return;
     const wrap = cards[0].parentElement;
-    const last = cards[cards.length - 1];
     const top = () => `top ${stickyOffset() + 24}px`;
     wrap.classList.add('is-stacked');
-    // A pinned card taller than the space under the bars cannot be scrolled into view, so cap it
-    const room = () => wrap.style.setProperty('--stack-room', `${innerHeight - stickyOffset() - 48}px`);
+    // Cards stick under the bars (CSS position: sticky); one taller than the space left could never be seen whole, so cap it
+    const room = () => {
+      wrap.style.setProperty('--stack-top', `${stickyOffset() + 24}px`);
+      wrap.style.setProperty('--stack-room', `${innerHeight - stickyOffset() - 48}px`);
+    };
     room();
     ScrollTrigger.addEventListener('refreshInit', room);
     cards.slice(0, -1).forEach((card, i) => {
-      ScrollTrigger.create({ trigger: card, start: top, endTrigger: last, end: top, pin: true, pinSpacing: false });
       gsap.to(card, { scale: 0.92, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: top, scrub: true } });
     });
     return () => { wrap.classList.remove('is-stacked'); ScrollTrigger.removeEventListener('refreshInit', room); };
