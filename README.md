@@ -46,3 +46,7 @@ When you change CSS or JS, bump the `?v=` number in `index.html` and `tools/buil
 ## Credits
 
 Product images and the footer logo still load from FitSpark's servers. The surf photograph is by Freddy Sinarahua, CC BY-SA 4.0, via Wikimedia Commons. The hero clip is from Mixkit.
+
+## Live site
+
+https://itsharmankit.github.io/myfitspark-demo/ is deployed by `.github/workflows/pages.yml` on every push to main.
