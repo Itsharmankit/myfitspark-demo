@@ -3,9 +3,8 @@
  * axes: light/grotesk-sans/cool · posture: poster · job: buy · surface: absolute · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, the showroom grammar is DJI's; the argument is the brand's own line, true specs, made the centre of the page as the compare and the story tile */
 /* Hallmark · waive 7b · DESIGN.md canvas is #ffffff and product cut-outs are shot on white · a tinted base would show a box around every render */
-/* Hallmark · waive 62 · .curtain is a decorative preloader cover, not content · it must stay hidden without JS so the page is never covered */
-@import url("./tokens.css?v=11");
-@import url("./base.css?v=11");
+@import url("./tokens.css?v=12");
+@import url("./base.css?v=12");
 
 :root {
   --nav-h: 64px;
@@ -531,11 +530,12 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Preloader and page transitions: one curtain. The head script covers the page; main.js lifts it.
    Without JS or with reduced motion it never shows, and if main.js never runs it gives up after 4s. */
-.curtain { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: var(--space-lg); background: var(--color-ink); visibility: hidden; transform: translateY(100%); pointer-events: none; }
+.curtain { position: fixed; inset: 0; z-index: 1000; display: none; place-content: center; justify-items: center; gap: var(--space-lg); background: var(--color-ink); }
+.js .curtain { display: grid; visibility: hidden; transform: translateY(100%); pointer-events: none; }
 .curtain__logo { width: 180px; height: auto; }
 .curtain__bar { display: block; width: 180px; height: 2px; background: var(--color-accent); transform: scaleX(0); transform-origin: 0 50%; }
 .is-loading .curtain__bar { animation: curtain-load 1.4s var(--ease-out) forwards; }
-.is-covered .curtain { visibility: visible; transform: none; pointer-events: auto; transition: transform 0.5s cubic-bezier(0.7, 0, 0.3, 1); animation: curtain-giveup 0s 4s forwards; }
-.is-lifted .curtain { visibility: hidden; transform: translateY(-100%); transition: transform 0.7s cubic-bezier(0.7, 0, 0.3, 1), visibility 0s 0.7s; }
+.js.is-covered .curtain { visibility: visible; transform: none; pointer-events: auto; transition: transform 0.5s cubic-bezier(0.7, 0, 0.3, 1); animation: curtain-giveup 0s 4s forwards; }
+.js.is-lifted .curtain { visibility: hidden; transform: translateY(-100%); transition: transform 0.7s cubic-bezier(0.7, 0, 0.3, 1), visibility 0s 0.7s; }
 @keyframes curtain-load { to { transform: scaleX(0.85); } }
 @keyframes curtain-giveup { to { visibility: hidden; } }
