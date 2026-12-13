@@ -116,12 +116,13 @@ def head(title, desc, current=''):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=10">
-  <link rel="stylesheet" href="./fx/magnetic.css?v=10">
-  <link rel="stylesheet" href="./fx/spotlight.css?v=10">
-  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="./styles.css?v=11">
+  <link rel="stylesheet" href="./fx/magnetic.css?v=11">
+  <link rel="stylesheet" href="./fx/spotlight.css?v=11">
+  <script>(function(h){{h.classList.add('js');try{{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(!sessionStorage.getItem('fs-seen'))h.classList.add('is-covered','is-loading');else if(sessionStorage.getItem('fs-nav'))h.classList.add('is-covered');sessionStorage.removeItem('fs-nav')}}catch(e){{}}}})(document.documentElement);</script>
 </head>
 <body>
+  <div class="curtain" aria-hidden="true"><img class="curtain__logo" src="./logo.svg" alt="" width="220" height="38"><span class="curtain__bar"></span></div>
   <a class="skip" href="#main">Skip to content</a>
   <div class="announce">
     <p class="container announce__inner">Free ₹3,500 hardwire kit with two dash cams. <a href="./dash-cameras.html">Compare dash cams</a></p>

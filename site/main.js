@@ -152,6 +152,37 @@
   paintCount();
   window.addEventListener('storage', e => { if (e.key === KEY) { paintCount(); if (list) renderCart(); } });
 
+  // ---------- Preloader and page transitions (one curtain; the head script decides if it starts down) ----------
+  const lift = () => requestAnimationFrame(() => {
+    root.classList.remove('is-covered', 'is-loading');
+    root.classList.add('is-lifted');
+  });
+  if (root.classList.contains('is-loading')) {
+    const bar = document.querySelector('.curtain__bar');
+    const done = () => {
+      if (bar) { bar.style.animation = 'none'; bar.style.transition = 'transform 0.3s'; bar.style.transform = 'scaleX(1)'; }
+      try { sessionStorage.setItem('fs-seen', '1'); } catch { /* private mode: preloader may show again */ }
+      setTimeout(lift, 350);
+    };
+    const ready = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
+    Promise.race([Promise.all([ready, new Promise(r => setTimeout(r, 900))]), new Promise(r => setTimeout(r, 3500))]).then(done);
+  } else if (root.classList.contains('is-covered')) lift();
+  addEventListener('pageshow', e => { if (e.persisted) lift(); }); // back button restores the page as it was left: covered
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reduce()) return;
+    if (a.target && a.target !== '_self' || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname === location.pathname || root.classList.contains('is-covered')) return;
+    e.preventDefault();
+    try { sessionStorage.setItem('fs-nav', '1'); } catch { /* no transition on the next page, nothing else */ }
+    root.classList.remove('is-lifted');
+    void document.querySelector('.curtain').offsetWidth; // restart from below
+    root.classList.add('is-covered');
+    setTimeout(() => { location.href = url.href; }, 500);
+  });
+
   if (!window.gsap) { root.classList.remove('js'); return; } // CDN failed: every panel stays visible
   gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, SplitText, Flip);
 
@@ -273,7 +304,7 @@
 
   // ---------- Motion that only runs when the reader allows it ----------
   const mm = gsap.matchMedia();
-  const STACK = '(prefers-reduced-motion: no-preference) and (min-width: 60.01rem)';
+  const STACK = '(prefers-reduced-motion: no-preference) and (min-width: 60.01rem) and (min-height: 37.5rem)';
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     const title = document.querySelector('.hero__title, .page-title');
     const follow = $$('.hero__lede, .hero .actions, .phead .lede, .phead .actions');
@@ -369,11 +400,15 @@
     const last = cards[cards.length - 1];
     const top = () => `top ${stickyOffset() + 24}px`;
     wrap.classList.add('is-stacked');
+    // A pinned card taller than the space under the bars cannot be scrolled into view, so cap it
+    const room = () => wrap.style.setProperty('--stack-room', `${innerHeight - stickyOffset() - 48}px`);
+    room();
+    ScrollTrigger.addEventListener('refreshInit', room);
     cards.slice(0, -1).forEach((card, i) => {
       ScrollTrigger.create({ trigger: card, start: top, endTrigger: last, end: top, pin: true, pinSpacing: false });
       gsap.to(card, { scale: 0.92, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: top, scrub: true } });
     });
-    return () => wrap.classList.remove('is-stacked');
+    return () => { wrap.classList.remove('is-stacked'); ScrollTrigger.removeEventListener('refreshInit', room); };
   });
 
   // Cards and lineup columns: the product turns toward the pointer (mouse and trackpad only)

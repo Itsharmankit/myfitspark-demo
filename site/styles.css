@@ -3,8 +3,9 @@
  * axes: light/grotesk-sans/cool · posture: poster · job: buy · surface: absolute · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, the showroom grammar is DJI's; the argument is the brand's own line, true specs, made the centre of the page as the compare and the story tile */
 /* Hallmark · waive 7b · DESIGN.md canvas is #ffffff and product cut-outs are shot on white · a tinted base would show a box around every render */
-@import url("./tokens.css?v=10");
-@import url("./base.css?v=10");
+/* Hallmark · waive 62 · .curtain is a decorative preloader cover, not content · it must stay hidden without JS so the page is never covered */
+@import url("./tokens.css?v=11");
+@import url("./base.css?v=11");
 
 :root {
   --nav-h: 64px;
@@ -15,7 +16,7 @@
   --color-glass-edge: rgba(38, 38, 38, 0.08);
   --color-glass-over: rgba(255, 255, 255, 0.16);
   --color-glass-card: rgba(255, 255, 255, 0.38); --color-glass-line: rgba(255, 255, 255, 0.85);
-  --color-glow-a: color-mix(in oklab, var(--color-accent) 42%, transparent); --color-glow-b: color-mix(in oklab, var(--color-steel) 60%, transparent);
+  --color-glow-a: color-mix(in oklab, var(--color-accent) 22%, transparent); --color-glow-b: color-mix(in oklab, var(--color-accent) 12%, transparent);
   --color-scrim-top: rgba(12, 14, 16, 0.55);
 }
 
@@ -272,13 +273,13 @@ main:has(> .hero:first-child, > .story--page:first-child) { padding-block-start:
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
 .cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cards--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.card { display: grid; justify-items: center; align-content: start; gap: var(--space-xs); padding: var(--space-xl) var(--space-lg); background: var(--color-paper-3); border-radius: var(--radius-tile); text-align: center; }
+.card { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-xl) var(--space-lg); background: var(--color-paper-3); border-radius: var(--radius-tile); text-align: center; }
 .card__media { display: block; width: 100%; }
 .card__media img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; mix-blend-mode: multiply; }
 .card__name { font-size: var(--text-xl); font-weight: 600; letter-spacing: var(--tracking-title); line-height: 1.2; text-wrap: balance; margin-block-start: var(--space-sm); max-width: none; }
 .card__line { color: var(--color-ink-2); max-width: 30ch; }
 .card__price { font-size: var(--text-lg); font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
-.card .actions { margin-block-start: var(--space-sm); }
+.card .actions { margin-block-start: auto; padding-block-start: var(--space-sm); }
 
 /* product hero */
 .phero { padding-block: var(--space-xl) var(--space-3xl); }
@@ -504,16 +505,16 @@ main:has(> .hero:first-child, > .story--page:first-child) { padding-block-start:
 
 /* Glass cards: frosted panels over a soft blue glow that sits behind each card grid */
 .cards, .press .vgrid, .chats { position: relative; isolation: isolate; }
-.cards::before, .press .vgrid::before, .chats::before { content: ""; position: absolute; inset: -12% -6%; z-index: -1; pointer-events: none;
+.cards::before, .press .vgrid::before, .chats::before { content: ""; position: absolute; inset: -4% -2%; z-index: -1; pointer-events: none;
   background: radial-gradient(30% 55% at 14% 45%, var(--color-glow-a), transparent 72%), radial-gradient(30% 50% at 50% 65%, var(--color-glow-b), transparent 72%), radial-gradient(30% 55% at 86% 40%, var(--color-glow-a), transparent 72%);
   transition: opacity var(--dur-long) var(--ease-out); }
 /* The glow under the cursor: fx/glow.js moves --gx/--gy, the resting spread fades out while it shows */
-.cards::after, .press .vgrid::after, .chats::after { content: ""; position: absolute; inset: -12% -6%; z-index: -1; pointer-events: none; opacity: 0;
+.cards::after, .press .vgrid::after, .chats::after { content: ""; position: absolute; inset: -4% -2%; z-index: -1; pointer-events: none; opacity: 0;
   background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), var(--color-glow-a), transparent 70%);
   transition: opacity var(--dur-long) var(--ease-out); }
 .is-glowing::after { opacity: 1; }
 .is-glowing::before { opacity: 0.35; }
-.card, .press .video, .chat { background: var(--color-glass-card); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+.card, .press .video, .chat { background: var(--color-glass-card); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
   border: var(--rule-hair) solid var(--color-glass-line); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-glass-edge); }
 
 /* Lenis smooth scroll (lenis.css, the two rules this site needs) */
@@ -524,4 +525,17 @@ html.lenis, html.lenis body { height: auto; }
 [class*="line-mask"] { padding-block-end: 0.2em; margin-block-end: -0.2em; }
 
 /* Stacked feature cards (main.js adds .is-stacked on desktop with motion allowed): opaque so each covers the last */
-.features.is-stacked .feature { min-height: 70vh; padding: var(--space-2xl); background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-float); transform-origin: 50% 0; }
+.features.is-stacked .feature { min-height: min(70vh, var(--stack-room)); max-height: var(--stack-room); overflow: hidden; padding: var(--space-2xl); background: var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-float); transform-origin: 50% 0; }
+
+.features.is-stacked .feature__img { max-height: calc(var(--stack-room) - 2 * var(--space-2xl)); object-fit: contain; }
+
+/* Preloader and page transitions: one curtain. The head script covers the page; main.js lifts it.
+   Without JS or with reduced motion it never shows, and if main.js never runs it gives up after 4s. */
+.curtain { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: var(--space-lg); background: var(--color-ink); visibility: hidden; transform: translateY(100%); pointer-events: none; }
+.curtain__logo { width: 180px; height: auto; }
+.curtain__bar { display: block; width: 180px; height: 2px; background: var(--color-accent); transform: scaleX(0); transform-origin: 0 50%; }
+.is-loading .curtain__bar { animation: curtain-load 1.4s var(--ease-out) forwards; }
+.is-covered .curtain { visibility: visible; transform: none; pointer-events: auto; transition: transform 0.5s cubic-bezier(0.7, 0, 0.3, 1); animation: curtain-giveup 0s 4s forwards; }
+.is-lifted .curtain { visibility: hidden; transform: translateY(-100%); transition: transform 0.7s cubic-bezier(0.7, 0, 0.3, 1), visibility 0s 0.7s; }
+@keyframes curtain-load { to { transform: scaleX(0.85); } }
+@keyframes curtain-giveup { to { visibility: hidden; } }
