@@ -155,6 +155,17 @@
   if (!window.gsap) { root.classList.remove('js'); return; } // CDN failed: every panel stays visible
   gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, SplitText, Flip);
 
+  // Smooth scroll: GSAP's ticker drives Lenis (autoRaf off, or the page scrolls twice a frame). Off for reduced motion.
+  const lenis = window.Lenis && !reduce() ? new Lenis({ autoRaf: false, lerp: 0.1 }) : null;
+  if (lenis) {
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+  // Triggers are measured before lazy images and fonts settle; measure again once they have.
+  window.addEventListener('load', () => ScrollTrigger.refresh());
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
+
   const stickyOffset = () => ['.nav', '.subnav']
     .map(s => document.querySelector(s))
     .filter(el => el && getComputedStyle(el).position === 'sticky')
@@ -185,9 +196,11 @@
   const settle = target => {
     const el = typeof target === 'string' ? document.querySelector(target) : target;
     const drift = el.getBoundingClientRect().top - stickyOffset();
-    if (Math.abs(drift) > 2) window.scrollBy(0, drift);
+    if (Math.abs(drift) > 2) lenis ? lenis.scrollTo(lenis.scroll + drift, { immediate: true }) : window.scrollBy(0, drift);
   };
-  const glide = target => gsap.to(window, {
+  const glide = target => lenis
+    ? lenis.scrollTo(target, { offset: -stickyOffset(), duration: 1.1, onComplete: () => settle(target) })
+    : gsap.to(window, {
     duration: reduce() ? 0 : 0.9, ease: 'power3.inOut',
     scrollTo: { y: target, offsetY: stickyOffset(), autoKill: true },
     onComplete: () => settle(target),
@@ -268,6 +281,11 @@
         type: 'lines', mask: 'lines', autoSplit: true,
         onSplit: self => gsap.from(self.lines, { yPercent: 110, duration: 1, delay: title.matches('.hero__title') ? 0.7 : 0, stagger: 0.08, ease: 'power4.out' }),
       });
+      // Section headings rise line by line as they reach the reader
+      $$('.section-title:not(.visually-hidden), .story__title').forEach(h => SplitText.create(h, {
+        type: 'lines', mask: 'lines', autoSplit: true,
+        onSplit: self => gsap.from(self.lines, { yPercent: 110, duration: 1, stagger: 0.1, ease: 'power4.out', scrollTrigger: { trigger: h, start: 'top 90%', once: true } }),
+      }));
       if (follow.length) gsap.from(follow, { autoAlpha: 0, y: 16, duration: 0.7, delay: document.querySelector('.hero__title') ? 1 : 0.35, stagger: 0.12, ease: 'power2.out' });
     });
 
