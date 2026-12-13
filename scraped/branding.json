@@ -1,0 +1,106 @@
+{
+ "colorScheme": "dark",
+ "fonts": [
+  {
+   "family": "Corporative Sans",
+   "role": "body"
+  }
+ ],
+ "colors": {
+  "primary": "#FC4C01",
+  "accent": "#FC4C01",
+  "background": "#000000",
+  "textPrimary": "#FFFFFF",
+  "link": "#FC4C01"
+ },
+ "typography": {
+  "fontFamilies": {
+   "primary": "Corporative Sans",
+   "heading": "Corporative Sans"
+  },
+  "fontStacks": {
+   "heading": [
+    "corporative_sansregular"
+   ],
+   "body": [
+    "corporative_sansregular"
+   ],
+   "paragraph": [
+    "test_shne_breitregular"
+   ]
+  },
+  "fontSizes": {
+   "h1": "16px",
+   "h2": "25.6px",
+   "body": "14px"
+  }
+ },
+ "spacing": {
+  "baseUnit": 4,
+  "borderRadius": "12px"
+ },
+ "components": {
+  "input": {
+   "background": "transparent",
+   "textColor": "#FC4C01",
+   "borderColor": "#FC4C01",
+   "borderRadius": "5px",
+   "borderRadiusCorners": {
+    "topLeft": "5px",
+    "topRight": "5px",
+    "bottomRight": "5px",
+    "bottomLeft": "5px"
+   },
+   "shadow": "none"
+  },
+  "buttonPrimary": {
+   "background": "#FFFFFF",
+   "textColor": "#FFFFFF",
+   "borderColor": "#000000",
+   "borderRadius": "100px",
+   "borderRadiusCorners": {
+    "topLeft": "100px",
+    "topRight": "100px",
+    "bottomRight": "100px",
+    "bottomLeft": "100px"
+   },
+   "shadow": "none"
+  },
+  "buttonSecondary": {
+   "background": "transparent",
+   "textColor": "#FC4C01",
+   "borderColor": "#FC4C01",
+   "borderRadius": "4px",
+   "borderRadiusCorners": {
+    "topLeft": "4px",
+    "topRight": "4px",
+    "bottomRight": "4px",
+    "bottomLeft": "4px"
+   },
+   "shadow": "none"
+  }
+ },
+ "images": {
+  "logo": "https://myfitspark.com/static/media/logo.556aebab11198eac95f4a465be085fa7.svg",
+  "favicon": "https://admin.myfitspark.com/assets/img/favicon/Fav-icon-f.png",
+  "ogImage": null,
+  "logoHref": "/",
+  "logoAlt": "logo image"
+ },
+ "personality": {
+  "tone": "modern",
+  "energy": "high",
+  "targetAudience": "shoppers"
+ },
+ "designSystem": {
+  "framework": "bootstrap",
+  "componentLibrary": ""
+ },
+ "confidence": {
+  "buttons": 0.79,
+  "colors": 0.7866666666666666,
+  "overall": 0.7883333333333333
+ },
+ "brandName": "MyFitSpark",
+ "logo": "https://myfitspark.com/static/media/logo.556aebab11198eac95f4a465be085fa7.svg"
+}

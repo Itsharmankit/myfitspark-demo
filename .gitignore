@@ -1,0 +1,5 @@
+.claude/
+.hallmark/
+.impeccable/
+__pycache__/
+*.pyc

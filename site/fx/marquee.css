@@ -1,0 +1,55 @@
+/* Hallmark fx · spec marquee, ported from AnimatedWebs Velocity Marquee (loop rewritten) */
+:root {
+  --marquee-size: var(--text-display);
+  --marquee-stroke: 1.5px;
+}
+
+.marquee {
+  overflow: clip;
+  padding-block: var(--section-y) 0;
+  display: grid;
+  gap: var(--space-xs);
+  font-family: var(--font-display);
+  font-size: var(--marquee-size);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+
+.marquee__row { overflow: clip; min-width: 0; }
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.marquee__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marquee__list li { white-space: nowrap; }
+
+/* Slash after every item, the last included, so copy one ends where copy two begins */
+.marquee__list li::after {
+  content: "/" / "";
+  margin-inline: var(--space-lg);
+  color: var(--color-muted);
+  -webkit-text-stroke: 0;
+}
+
+.marquee__row--outline { color: transparent; -webkit-text-stroke: var(--marquee-stroke) var(--color-ink-2); }
+
+@media (max-width: 600px) {
+  .marquee { padding-block-start: var(--space-2xl); }
+  .marquee__list li::after { margin-inline: var(--space-md); }
+  :root { --marquee-stroke: 1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track { transform: none !important; }
+}

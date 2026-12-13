@@ -1,0 +1,53 @@
+/* Hallmark fx · card spotlight, ported from AnimatedWebs. Focus and :active states live in styles.css */
+:root {
+  --color-spot: rgba(0, 112, 213, 0.10);
+  --color-spot-edge: var(--color-accent);
+  --color-spot-mask: #0a0f14;
+}
+
+.has-spotlight {
+  --mx: 50%;
+  --my: 30%;
+  position: relative;
+  isolation: isolate;
+}
+
+/* z-index -1 inside the isolated box: above the box background, below text and images */
+.has-spotlight::before,
+.has-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+
+.has-spotlight::before {
+  background: radial-gradient(300px 220px at var(--mx) var(--my), var(--color-spot), transparent 60%);
+}
+
+.has-spotlight::after {
+  padding: 1px;
+  background: radial-gradient(180px circle at var(--mx) var(--my), var(--color-spot-edge), transparent);
+  -webkit-mask: linear-gradient(var(--color-spot-mask) 0 0) content-box, linear-gradient(var(--color-spot-mask) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--color-spot-mask) 0 0) content-box exclude, linear-gradient(var(--color-spot-mask) 0 0);
+  mask-composite: exclude;
+}
+
+.has-spotlight:hover::before,
+.has-spotlight:hover::after,
+.has-spotlight:focus-within::before,
+.has-spotlight:focus-within::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .has-spotlight::before,
+  .has-spotlight::after {
+    display: none;
+  }
+}
