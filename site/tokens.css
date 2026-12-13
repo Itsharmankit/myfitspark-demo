@@ -12,8 +12,9 @@
   --color-paper: #ffffff; --color-paper-2: #f7f9fa; --color-paper-3: #f5f5f5;
   --color-ink: #262626; --color-ink-2: #595959; --color-muted: #8c8c8c;
   --color-rule: #e8e8e8; --color-hairline: #f0f0f0; --color-steel: #9fa3a6;
-  --color-accent: #0070d5; --color-accent-hover: #005fb5; --color-accent-active: #004f96; --color-accent-ink: #ffffff; --color-focus: #0070d5;
-  --color-link: #1890ff; --color-tier: #be4e04;
+  --color-accent: #d93f00; --color-accent-hover: #c93a00; --color-accent-active: #b83400; --color-accent-ink: #ffffff; --color-focus: #d93f00;
+  --color-spark: #fc4c01; --color-amber: #ffb000; /* FitSpark brand orange and a warm partner: glow and decoration only, never under text (3.4:1 on white) */
+  --color-link: #d93f00; --color-tier: #be4e04;
   --color-on-photo: #ffffff; --color-on-photo-2: #e6e6e6; --color-scrim: rgba(12, 14, 16, 0.72); --color-scrim-0: rgba(12, 14, 16, 0);
   --color-media: #0b0b0b; --color-media-ink: #ffffff; --color-media-ink-2: #b3b3b3;
   --color-footer: #272727; --color-footer-ink: #ffffff; --color-footer-link: #b3b3b3; --color-footer-rule: #414141;

@@ -116,9 +116,9 @@ def head(title, desc, current=''):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=14">
-  <link rel="stylesheet" href="./fx/magnetic.css?v=14">
-  <link rel="stylesheet" href="./fx/spotlight.css?v=14">
+  <link rel="stylesheet" href="./styles.css?v=15">
+  <link rel="stylesheet" href="./fx/magnetic.css?v=15">
+  <link rel="stylesheet" href="./fx/spotlight.css?v=15">
   <script>(function(h){{h.classList.add('js');try{{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(!sessionStorage.getItem('fs-seen'))h.classList.add('is-covered','is-loading');else if(sessionStorage.getItem('fs-nav'))h.classList.add('is-covered');sessionStorage.removeItem('fs-nav')}}catch(e){{}}}})(document.documentElement);</script>
 </head>
 <body>

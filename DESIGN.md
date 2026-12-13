@@ -3,11 +3,13 @@ name: DJI (from getdesign.md, slug "dji")
 source: https://getdesign.md/dji/design-md
 note: Trimmed copy of the catalog DESIGN.md. Tokens are applied in site/tokens.css.
 colors:
-  primary: "#0070d5"        # every action, always a pill
+  primary: "#d93f00"        # every action, always a pill (FitSpark orange, deepened for white text)
+  spark: "#fc4c01"          # brand orange, glow and decoration only
+  amber: "#ffb000"          # glow partner
   store-blue: "#0060ef"
   store-blue-tint: "#deeafd"
   on-primary: "#ffffff"
-  link-blue: "#1890ff"
+  link: "#d93f00"
   tier-orange: "#be4e04"    # small rank labels only, never a fill
   canvas: "#ffffff"
   canvas-soft: "#f7f9fa"    # feature-link band, panels
@@ -42,21 +44,21 @@ spacing: { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32, xxxl: 40, hug
 ## Overview
 A brightly lit product showroom. White canvas tiled edge to edge with studio photography: a full-height hero of one product, then square-cornered product tiles split by thin white gutters, each a soft grey render with its name set large above it. Type is Open Sans in near-black ink at stepped opacities, tracked slightly tight.
 
-Colour is used almost only for action: every primary action is a pill in one engineering blue; secondary actions are 1px ink outline pills; hero actions over photography are white ghost pills. A small burnt-orange label marks product rank and is the only warm accent.
+Colour is used almost only for action: every primary action is a pill in one FitSpark orange; secondary actions are 1px ink outline pills; hero actions over photography are white ghost pills. A small burnt-orange label marks product rank and is the only warm accent.
 
 Page rhythm: announcement bar, white nav, photographic hero, product tiles, centred section heading with a comparison or editorial grid, a pale grey feature-link band, a charcoal footer.
 
 ## Key components
 - product-tile: fog backdrop, 0 radius, 16px white gutters, centred name, tagline and two pills above the render.
 - comparison-tabs: inactive tabs ink-secondary, active tab ink with an ink underline on a hairline track.
-- spec-column: render, model name (24px/400), blue pill, then spec rows with the value at 40px/400 and a steel caption.
+- spec-column: render, model name (24px/400), orange pill, then spec rows with the value at 40px/400 and a steel caption.
 - media-tile: black background, white heading over product or lifestyle photography, square corners.
 - feature-link-band: canvas-soft, 64px vertical padding, three centred columns.
 - footer: charcoal, white column heads, links in footer-link grey, divider rules.
 
 ## Do
 - Let photography fill square, gutter-separated tiles.
-- Use the one blue for every primary action, always as a pill; pair it with a 1px ink outline pill.
+- Use the one orange for every primary action, always as a pill; pair it with a 1px ink outline pill.
 - Keep shadows for floating elements only.
 
 ## Don't

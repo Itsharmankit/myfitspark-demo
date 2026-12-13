@@ -1,10 +1,10 @@
 /* Hallmark · shape: Showroom (locked by DESIGN.md, DJI) · genre: editorial · theme: brand (DJI via getdesign.md)
- * paper: #ffffff · accent: #0070d5 · display: Open Sans 600 · body: Open Sans 400 · hero: Poster, title at the lower left over the product photograph · nav: white bar, logo, four category links, one blue Store pill · footer: charcoal DJI footer, logo row, three link columns and the address · signature: the lineup compare, the specs printed as they are, switched with Flip
+ * paper: #ffffff · accent: #d93f00 (FitSpark orange #fc4c01, deepened for white text) · display: Open Sans 600 · body: Open Sans 400 · hero: Poster, title at the lower left over the product photograph · nav: white bar, logo, four category links, one orange Store pill · footer: charcoal DJI footer, logo row, three link columns and the address · signature: the lineup compare, the specs printed as they are, switched with Flip
  * axes: light/grotesk-sans/cool · posture: poster · job: buy · surface: absolute · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, the showroom grammar is DJI's; the argument is the brand's own line, true specs, made the centre of the page as the compare and the story tile */
 /* Hallmark · waive 7b · DESIGN.md canvas is #ffffff and product cut-outs are shot on white · a tinted base would show a box around every render */
-@import url("./tokens.css?v=14");
-@import url("./base.css?v=14");
+@import url("./tokens.css?v=15");
+@import url("./base.css?v=15");
 
 :root {
   --nav-h: 64px;
@@ -15,7 +15,7 @@
   --color-glass-edge: rgba(38, 38, 38, 0.08);
   --color-glass-over: rgba(255, 255, 255, 0.16);
   --color-glass-card: rgba(255, 255, 255, 0.38); --color-glass-line: rgba(255, 255, 255, 0.85);
-  --color-glow-a: color-mix(in oklab, var(--color-accent) 22%, transparent); --color-glow-b: color-mix(in oklab, var(--color-accent) 12%, transparent);
+  --color-glow-a: color-mix(in oklab, var(--color-spark) 24%, transparent); --color-glow-b: color-mix(in oklab, var(--color-amber) 26%, transparent);
   --color-scrim-top: rgba(12, 14, 16, 0.55);
 }
 
@@ -502,7 +502,7 @@ main:has(> .hero:first-child, > .story--page:first-child) { padding-block-start:
   .line__remove { grid-column: 2; justify-self: start; padding-inline: 0; }
 }
 
-/* Glass cards: frosted panels over a soft blue glow that sits behind each card grid */
+/* Glass cards: frosted panels over a warm orange-to-amber glow that sits behind each card grid */
 .cards, .press .vgrid, .chats { position: relative; isolation: isolate; }
 .cards::before, .press .vgrid::before, .chats::before { content: ""; position: absolute; inset: -4% -2%; z-index: -1; pointer-events: none;
   background: radial-gradient(30% 55% at 14% 45%, var(--color-glow-a), transparent 72%), radial-gradient(30% 50% at 50% 65%, var(--color-glow-b), transparent 72%), radial-gradient(30% 55% at 86% 40%, var(--color-glow-a), transparent 72%);
@@ -533,7 +533,7 @@ html.lenis, html.lenis body { height: auto; }
 .curtain { position: fixed; inset: 0; z-index: 1000; display: none; place-content: center; justify-items: center; gap: var(--space-lg); background: var(--color-ink); }
 .js .curtain { display: grid; visibility: hidden; transform: translateY(100%); pointer-events: none; }
 .curtain__logo { width: 180px; height: auto; }
-.curtain__bar { display: block; width: 180px; height: 2px; background: var(--color-accent); transform: scaleX(0); transform-origin: 0 50%; }
+.curtain__bar { display: block; width: 180px; height: 2px; background: var(--color-spark); transform: scaleX(0); transform-origin: 0 50%; }
 .is-loading .curtain__bar { animation: curtain-load 1.4s var(--ease-out) forwards; }
 .js.is-covered .curtain { visibility: visible; transform: none; pointer-events: auto; transition: transform 0.5s cubic-bezier(0.7, 0, 0.3, 1); animation: curtain-giveup 0s 4s forwards; }
 .js.is-lifted .curtain { visibility: hidden; transform: translateY(-100%); transition: transform 0.7s cubic-bezier(0.7, 0, 0.3, 1), visibility 0s 0.7s; }
