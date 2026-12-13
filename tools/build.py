@@ -54,8 +54,8 @@ PRODUCTS = [
          img='1757589262_68c2af0e0b5ca.png', line='Real 4K and 20 MP, with a built-in flashlight.',
          keys=[('Video', '4K'), ('Photo', '20 MP'), ('Screen', '2.0 in'), ('Battery', '850 mAh')], pick=[], yt=None),
     dict(slug='wireless-mic', cat='action', name='Wireless MIC WL-101', file='accessories__wireless-mic-for-dolphin-10',
-         img='1757590070_68c2b23651199.png', line='A wireless mic made for the Dolphin 1.0, and only for it.',
-         keys=[('Battery', '8 h'), ('Sampling', '48 kHz'), ('Range', '50 Hz to 18 kHz'), ('Works with', 'Dolphin 1.0')], pick=[], yt=None),
+         img='1757590070_68c2b23651199.png', line='A wireless mic made for Dolphin cameras, 1.0 and 2.0.',
+         keys=[('Battery', '8 h'), ('Sampling', '48 kHz'), ('Range', '50 Hz to 18 kHz'), ('Works with', 'Dolphin 1.0, 2.0')], pick=[], yt=None),
     dict(slug='dc-102-pro', cat='dash', name='DC-102 Pro+', file='dashcamera__dc-102-pro-dash-cam',
          img='1757598455_68c2d2f760a43.jpg', line='Real 2.7K HDR front, Full HD rear and four ADAS alerts.',
          keys=[('Front video', '2.7K HDR'), ('Sony Starvis IMX335', '5 MP'), ('ADAS alerts', '4'), ('Screen', '3.16 in')],
@@ -233,7 +233,7 @@ def product(p):
         </div>
       </div>
     </section>''' if p['yt'] else ''
-    sibs = [x for x in PRODUCTS if x['cat'] == p['cat'] and x is not p]
+    sibs = [x for x in PRODUCTS if x['cat'] == p['cat'] and x is not p][:4]  # cards--4 is the widest grid rule
     body = f'''    <section class="phero" aria-labelledby="ptitle">
       <div class="container phero__inner">
         <div class="phero__media"><img src="{SMALL}{p['img']}" alt="{E(p['name'])}" fetchpriority="high"></div>
