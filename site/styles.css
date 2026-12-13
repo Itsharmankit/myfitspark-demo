@@ -3,8 +3,8 @@
  * axes: light/grotesk-sans/cool · posture: poster · job: buy · surface: absolute · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, the showroom grammar is DJI's; the argument is the brand's own line, true specs, made the centre of the page as the compare and the story tile */
 /* Hallmark · waive 7b · DESIGN.md canvas is #ffffff and product cut-outs are shot on white · a tinted base would show a box around every render */
-@import url("./tokens.css?v=13");
-@import url("./base.css?v=13");
+@import url("./tokens.css?v=14");
+@import url("./base.css?v=14");
 
 :root {
   --nav-h: 64px;
@@ -539,3 +539,9 @@ html.lenis, html.lenis body { height: auto; }
 .js.is-lifted .curtain { visibility: hidden; transform: translateY(-100%); transition: transform 0.7s cubic-bezier(0.7, 0, 0.3, 1), visibility 0s 0.7s; }
 @keyframes curtain-load { to { transform: scaleX(0.85); } }
 @keyframes curtain-giveup { to { visibility: hidden; } }
+
+/* Review track (main.js adds .is-track on wide screens with motion allowed): a tall section, a sticky stage, a row that slides */
+.quotes.is-track { height: var(--track-h, auto); padding-block: 0; overflow-x: clip; }
+.quotes.is-track > .container { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+.quotes.is-track .chats { display: flex; width: max-content; }
+.quotes.is-track .chat { width: min(380px, 30vw); flex: none; }

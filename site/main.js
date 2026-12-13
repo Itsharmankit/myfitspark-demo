@@ -309,6 +309,13 @@
   // ---------- Motion that only runs when the reader allows it ----------
   const mm = gsap.matchMedia();
   const STACK = '(prefers-reduced-motion: no-preference) and (min-width: 60.01rem) and (min-height: 37.5rem)';
+  const TRACK = STACK;
+  // One review card arrives: it rises, the avatar pops, the bubble springs from its corner, then the words land
+  const popChat = (el, vars) => gsap.timeline(vars)
+    .to(el, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' })
+    .from(el.querySelector('.chat__avatar'), { scale: 0, duration: 0.45, ease: 'back.out(2)' }, '-=0.35')
+    .from(el.querySelector('.chat__bubble'), { scale: 0.6, opacity: 0, duration: 0.55, ease: 'back.out(1.6)' }, '-=0.3')
+    .from(el.querySelector('.chat__bubble p'), { opacity: 0, y: 8, duration: 0.4, ease: 'power2.out' }, '-=0.2');
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     const title = document.querySelector('.hero__title, .page-title');
     const follow = $$('.hero__lede, .hero .actions, .phead .lede, .phead .actions');
@@ -375,15 +382,11 @@
 
     // Buyer reviews: each card rises in turn, the avatar pops, the bubble springs from its corner, then the words land
     const chats = $$('.chat');
-    if (chats.length) {
+    if (chats.length && !matchMedia(TRACK).matches) { // on wide screens the review track pops them in sideways instead
       gsap.set(chats, { opacity: 0, y: 40 });
       ScrollTrigger.batch(chats, {
         start: 'top 85%', once: true,
-        onEnter: els => els.forEach((el, i) => gsap.timeline({ delay: i * 0.15 })
-          .to(el, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' })
-          .from(el.querySelector('.chat__avatar'), { scale: 0, duration: 0.45, ease: 'back.out(2)' }, '-=0.35')
-          .from(el.querySelector('.chat__bubble'), { scale: 0.6, opacity: 0, duration: 0.55, ease: 'back.out(1.6)' }, '-=0.3')
-          .from(el.querySelector('.chat__bubble p'), { opacity: 0, y: 8, duration: 0.4, ease: 'power2.out' }, '-=0.2')),
+        onEnter: els => els.forEach((el, i) => popChat(el, { delay: i * 0.15 })),
       });
     }
 
@@ -400,6 +403,32 @@
         },
       });
     }
+  });
+
+  // Reviews as a horizontal track: the section stays on screen while scrolling down slides the cards sideways (sticky stage)
+  mm.add(TRACK, () => {
+    const section = document.querySelector('.quotes');
+    const row = section && section.querySelector('.chats');
+    if (!row) return;
+    section.classList.add('is-track');
+    const stage = section.querySelector('.container');
+    const inner = () => { const cs = getComputedStyle(stage); return stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); };
+    const travel = () => { const last = row.lastElementChild; return Math.max(0, last.offsetLeft + last.offsetWidth - inner()); }; // the last card stops at the content edge, not the window edge
+    const size = () => section.style.setProperty('--track-h', `${innerHeight + travel()}px`);
+    size();
+    ScrollTrigger.addEventListener('refreshInit', size);
+    const slide = gsap.to(row, {
+      x: () => -travel(), ease: 'none',
+      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true },
+    });
+    // Cards already in view when the section arrives pop in turn; the rest pop as the track brings them in
+    const cards = [...row.querySelectorAll('.chat')];
+    const seen = cards.filter(el => el.offsetLeft < inner() * 0.92);
+    gsap.set(cards, { opacity: 0, y: 40 });
+    ScrollTrigger.create({ trigger: section, start: 'top 70%', once: true, onEnter: () => seen.forEach((el, i) => popChat(el, { delay: i * 0.15 })) });
+    cards.filter(el => !seen.includes(el)).forEach(el =>
+      ScrollTrigger.create({ trigger: el, containerAnimation: slide, start: 'left 92%', once: true, onEnter: () => popChat(el) }));
+    return () => { section.classList.remove('is-track'); section.style.removeProperty('--track-h'); ScrollTrigger.removeEventListener('refreshInit', size); };
   });
 
   // Product features as stacked cards: each sticks under the bars and the next slides over it (desktop only)
