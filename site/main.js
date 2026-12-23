@@ -1,48 +1,85 @@
 // FitSpark site behaviour, shared by every page. Each block checks that its elements exist.
-// SplitText: page headline reveal. Flip: lineup tab underline. ScrollToPlugin: in-page links.
-// ScrollTrigger: the one reveal ([data-reveal]) and the product page section bar.
+// Everything a shopper needs works without GSAP; the motion at the end only adds to it.
 (() => {
-  const root = document.documentElement;
-  const $$ = s => [...document.querySelectorAll(s)];
-  const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const has = name => typeof window[name] !== 'undefined';
+  const plugins = ['ScrollTrigger', 'SplitText', 'Flip'].filter(has);
+  if (has('gsap')) gsap.registerPlugin(...plugins.map(n => window[n]));
+  const motion = (...need) => has('gsap') && need.every(has) && !calm.matches; // a script that failed to load only costs its own effect
 
-  // ---------- Forms with no backend yet: explain instead of pretending to send ----------
-  $$('form[data-endpoint]').forEach(form => form.addEventListener('submit', e => {
-    e.preventDefault();
-    const help = form.querySelector('.form__help');
-    const bad = [...form.elements].filter(el => el.willValidate && !el.checkValidity());
-    [...form.elements].forEach(el => el.willValidate && el.setAttribute('aria-invalid', !el.checkValidity()));
-    if (bad.length) {
-      help.classList.add('is-error');
-      help.textContent = `Please fill in ${bad.map(el => form.querySelector(`label[for="${el.id}"]`).textContent.toLowerCase()).join(', ')}.`;
-      bad[0].focus();
-      return;
-    }
-    if (!form.dataset.endpoint) {
-      help.classList.remove('is-error');
-      help.innerHTML = 'This form is not connected yet. Please write to <a class="text-link" href="mailto:support@myfitspark.com">support@myfitspark.com</a> or call +91 88825 55953.';
-    }
-  }));
+  // ---------- Menu ----------
+  const nav = $('.nav');
+  const toggle = $('.nav__toggle');
+  const openMenu = on => { nav.classList.toggle('nav--open', on); toggle.setAttribute('aria-expanded', on); toggle.textContent = on ? 'Close' : 'Menu'; };
+  toggle.addEventListener('click', () => openMenu(!nav.classList.contains('nav--open')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('nav--open')) { openMenu(false); toggle.focus(); } });
+  document.addEventListener('click', e => { if (!nav.contains(e.target)) openMenu(false); });
+  nav.addEventListener('focusout', e => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) openMenu(false); });
+  // Away while reading down, back on the first scroll up (wide screens only, see styles.css)
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    if (Math.abs(scrollY - lastY) < 4) return;
+    nav.classList.toggle('nav--hidden', scrollY > lastY && scrollY > 240 && !nav.matches(':focus-within'));
+    lastY = scrollY;
+  }, { passive: true });
+  nav.addEventListener('focusin', () => nav.classList.remove('nav--hidden'));
 
-  // ---------- Cart, kept in this browser until checkout is connected ----------
+  // ---------- Forms: one message under each field, then `sent` (below) does what the form is for ----------
+  const problem = el => {
+    const label = $(`label[for="${el.id}"]`).textContent.toLowerCase().replace('pin', 'PIN');
+    if (el.validity.valueMissing) return el.matches('select') ? 'Choose one.' : `Enter your ${label.replace('how can we help?', 'question')}.`;
+    if (el.type === 'email') return 'Enter an email like name@example.com.';
+    if (el.type === 'tel') return 'Enter a mobile number of 10 digits or more.';
+    if (el.id === 'o-pin') return 'Enter a PIN code of 6 digits.';
+    return el.validationMessage;
+  };
+  const check = el => {
+    const bad = !el.checkValidity();
+    const note = $(`#${el.id}-err`);
+    el.setAttribute('aria-invalid', bad);
+    if (bad) el.setAttribute('aria-describedby', note.id); else el.removeAttribute('aria-describedby');
+    note.textContent = bad ? problem(el) : '';
+    note.hidden = !bad;
+    return !bad;
+  };
+  $$('.form').forEach(form => {
+    const fields = $$('input, select, textarea', form);
+    form.noValidate = true;
+    $('[type="submit"]', form).disabled = false;
+    fields.forEach(el => el.addEventListener('change', () => { if (el.getAttribute('aria-invalid') === 'true') check(el); }));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const bad = fields.filter(el => !check(el));
+      if (bad.length) return bad[0].focus();
+      sent[form.dataset.form](form, name => $(`[name="${name}"]`, form).value.trim());
+    });
+  });
+
+  // ---------- Cart, kept in this browser ----------
   // Without the catalog (or without JS) every Add to cart is a plain link to the product page.
   const CAT = window.FS_CATALOG || {};
   const KEY = 'fs-cart';
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-  const write = c => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* private mode: cart lasts for this page only */ } };
+  const MAX = 10;
   const inr = n => '₹' + n.toLocaleString('en-IN');
-  const motion = () => window.gsap && !reduce();
-
+  let memory = null; // private mode: the cart lasts for this page only
+  function read() { // [slug, quantity] pairs, and only products and amounts that make sense
+    let c = memory;
+    try { c = c || JSON.parse(localStorage.getItem(KEY)); } catch { /* unreadable: start empty */ }
+    return Object.entries(c || {}).filter(([s, q]) => Object.hasOwn(CAT, s) && q >= 1).map(([s, q]) => [s, Math.min(MAX, Math.floor(q))]);
+  }
+  const count = slug => (read().find(([s]) => s === slug) || [0, 0])[1];
+  function setQty(slug, q) {
+    const c = Object.fromEntries(read());
+    if (q > 0) c[slug] = Math.min(MAX, q); else delete c[slug];
+    try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { memory = c; }
+    paintCount();
+  }
   function paintCount() {
-    const n = Object.values(read()).reduce((a, b) => a + b, 0);
+    const n = read().reduce((sum, [, q]) => sum + q, 0);
     $$('[data-cart-count]').forEach(el => { el.textContent = n; el.hidden = !n; });
     $$('.nav__cart').forEach(a => a.setAttribute('aria-label', `Cart, ${n} item${n === 1 ? '' : 's'}`));
-  }
-  function setQty(slug, q) {
-    const c = read();
-    if (q > 0) c[slug] = q; else delete c[slug];
-    write(c);
-    paintCount();
   }
 
   const toast = document.createElement('div');
@@ -50,77 +87,86 @@
   toast.setAttribute('role', 'status');
   document.body.append(toast);
   let toastTimer;
-  function announce(slug) {
-    toast.innerHTML = `<span>${CAT[slug].name} is in your cart.</span> <a class="text-link" href="./cart.html">View cart</a>`;
+  const hideLater = () => { clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('is-on'), 6000); };
+  function say(text, action) {
+    toast.innerHTML = '<span></span>';
+    toast.firstChild.textContent = text;
+    toast.append(action);
     toast.classList.add('is-on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('is-on'), 4000);
+    hideLater();
   }
+  // Stay while someone is reading or reaching for the action
+  ['pointerenter', 'focusin'].forEach(t => toast.addEventListener(t, () => clearTimeout(toastTimer)));
+  ['pointerleave', 'focusout'].forEach(t => toast.addEventListener(t, hideLater));
+  const viewCart = () => { const a = document.createElement('a'); a.href = './cart.html'; a.textContent = 'View cart'; return a; };
 
-  function bump() {
-    if (motion()) gsap.fromTo('.nav__cart', { scale: 1 }, { scale: 1.25, duration: 0.15, yoyo: true, repeat: 1, ease: 'power2.out' });
-  }
-  // Flip.fit: a copy of the product photo flies from the button's card into the cart icon
+  // Flip.fit: a copy of the product photo flies into the cart, when the cart is on screen to receive it
   function fly(btn) {
-    const cart = $$('.nav__cart').find(el => el.offsetParent);
-    const scope = btn.closest('.card, .col, .tile, .phero, .hero');
-    const src = (scope && scope.querySelector('img')) || document.querySelector('.phero__media img');
-    if (!motion() || !cart || !src || !src.complete) return bump();
-    const r = src.getBoundingClientRect();
+    const cart = $('.nav__cart');
+    const cell = btn.closest('td');
+    const src = cell ? $(`thead th:nth-child(${cell.cellIndex + 1}) img`, cell.closest('table')) : $('img', btn.closest('.card') || $('.gallery__main'));
+    const r = src && src.getBoundingClientRect();
+    if (!motion('Flip') || !r || !r.width || r.bottom < 0 || r.top > innerHeight || cart.getBoundingClientRect().bottom <= 0) return;
     const ghost = src.cloneNode();
     ghost.removeAttribute('loading');
     ghost.alt = '';
     ghost.className = 'fly';
     Object.assign(ghost.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
     document.body.append(ghost);
-    gsap.to(ghost, { opacity: 0.4, duration: 0.7, ease: 'power2.in' });
-    Flip.fit(ghost, cart, { scale: true, duration: 0.7, ease: 'power3.in', onComplete: () => { ghost.remove(); bump(); } });
+    gsap.to(ghost, { opacity: 0.4, duration: 0.6, ease: 'power2.in' });
+    Flip.fit(ghost, cart, { scale: true, duration: 0.6, ease: 'power3.in', onComplete: () => {
+      ghost.remove();
+      gsap.fromTo('.nav__count', { scale: 1.4 }, { scale: 1, duration: 0.3, ease: 'power3.out' });
+    } });
   }
 
   $$('[data-add]').forEach(btn => btn.addEventListener('click', e => {
     const slug = btn.dataset.add;
-    if (!CAT[slug]) return;
+    if (!Object.hasOwn(CAT, slug)) return;
     e.preventDefault();
-    const c = read();
-    setQty(slug, (c[slug] || 0) + 1);
+    const full = count(slug) >= MAX;
+    if (!full) setQty(slug, count(slug) + 1);
     if (btn.dataset.go === 'cart') { location.href = './cart.html'; return; }
-    fly(btn);
-    announce(slug);
+    if (!full) fly(btn);
+    say(full ? `Your cart already has ${MAX} of these. Call us for a bigger order.` : `${CAT[slug].name} is in your cart.`, viewCart());
   }));
 
   // Cart page
-  const list = document.querySelector('[data-cart-list]');
+  const list = $('[data-cart-list]');
   function totals() {
-    const items = Object.entries(read()).filter(([s]) => CAT[s]);
-    const sum = items.reduce((a, [s, q]) => a + CAT[s].price * q, 0);
-    document.querySelector('[data-cart-empty]').hidden = items.length > 0;
-    document.querySelector('[data-cart-summary]').hidden = !items.length;
-    document.querySelector('[data-cart-subtotal]').textContent = inr(sum);
-    document.querySelector('[data-cart-total]').textContent = inr(sum);
+    const items = read();
+    const sum = inr(items.reduce((a, [s, q]) => a + CAT[s].price * q, 0));
+    $('[data-cart-empty]').hidden = items.length > 0;
+    $('[data-cart-summary]').hidden = !items.length;
+    $('[data-cart-subtotal]').textContent = sum;
+    $('[data-cart-total]').textContent = sum;
     items.forEach(([s, q]) => {
-      const li = list.querySelector(`[data-line="${s}"]`);
+      const li = $(`[data-line="${s}"]`, list);
       if (!li) return;
-      li.querySelector('.qty__n').textContent = q;
-      li.querySelector('.line__total').textContent = inr(CAT[s].price * q);
-      li.querySelector('[data-step="-1"]').disabled = q <= 1;
+      $('.qty__n', li).textContent = q;
+      $('.line__total', li).textContent = inr(CAT[s].price * q);
+      $('[data-step="-1"]', li).disabled = q <= 1;
+      $('[data-step="1"]', li).disabled = q >= MAX;
     });
+    const order = ['Hi FitSpark, I would like to order:', ...items.map(([s, q]) => `${q} x ${CAT[s].name}, ${inr(CAT[s].price * q)}`), `Total: ${sum}`].join('\n');
+    $('[data-order="whatsapp"]').href = `https://wa.me/?text=${encodeURIComponent(order)}`;
+    $('[data-order="email"]').href = `mailto:fitspark@example.com?subject=${encodeURIComponent('Order from the website')}&body=${encodeURIComponent(order)}`;
   }
   function renderCart() {
-    list.innerHTML = Object.entries(read()).filter(([s]) => CAT[s]).map(([s, q]) => {
+    list.innerHTML = read().map(([s, q]) => {
       const p = CAT[s];
       return `<li class="line" data-line="${s}">
-        <a class="line__media" href="${p.url}" tabindex="-1" aria-hidden="true"><img src="${p.img}" alt=""></a>
-        <div class="line__info">
-          <h2 class="line__name"><a class="name-link" href="${p.url}">${p.name}</a></h2>
-          <p class="line__price num">${inr(p.price)} each</p>
+        <a class="line__media" href="${p.url}" tabindex="-1" aria-hidden="true"><img src="${p.img}" width="600" height="450" alt=""></a>
+        <h2 class="line__name"><a href="${p.url}">${p.name}</a> <span class="line__each num">${inr(p.price)} each</span></h2>
+        <p class="line__total num">${inr(p.price * q)}</p>
+        <div class="line__tools">
           <div class="qty" role="group" aria-label="Quantity of ${p.name}">
             <button class="qty__btn" type="button" data-step="-1" aria-label="One fewer">&minus;</button>
             <output class="qty__n num" aria-live="polite">${q}</output>
             <button class="qty__btn" type="button" data-step="1" aria-label="One more">+</button>
           </div>
+          <button class="link-btn" type="button" data-remove aria-label="Remove ${p.name}">Remove</button>
         </div>
-        <p class="line__total num">${inr(p.price * q)}</p>
-        <button class="line__remove" type="button" data-remove>Remove</button>
       </li>`;
     }).join('');
     totals();
@@ -132,373 +178,249 @@
       if (!li) return;
       const slug = li.dataset.line;
       const step = e.target.closest('[data-step]');
-      if (step) { setQty(slug, (read()[slug] || 0) + Number(step.dataset.step)); totals(); return; }
-      if (!e.target.closest('[data-remove]')) return;
+      if (step) { setQty(slug, count(slug) + Number(step.dataset.step)); totals(); return; }
+      if (!e.target.closest('[data-remove]') || !count(slug)) return;
+      const had = count(slug);
+      setQty(slug, 0); // before the animation, so leaving mid-way still removes it
+      const undo = document.createElement('button');
+      undo.type = 'button';
+      undo.className = 'link-btn';
+      undo.textContent = 'Undo';
+      undo.addEventListener('click', () => { setQty(slug, had); renderCart(); toast.classList.remove('is-on'); $(`[data-line="${slug}"] [data-remove]`, list).focus(); });
+      say(`${CAT[slug].name} was removed.`, undo);
       const drop = () => {
-        const state = motion() ? Flip.getState('.line') : null;
+        if (!li.isConnected) return; // undone meanwhile
+        const state = motion('Flip') ? Flip.getState('.line') : null;
         li.remove();
-        setQty(slug, 0);
         totals();
-        if (state) Flip.from(state, { duration: 0.4, ease: 'power2.out' }); // the rows below slide up into the gap
-        (list.querySelector('[data-remove]') || document.querySelector('[data-cart-empty] a')).focus();
+        if (state) Flip.from(state, { duration: 0.35, ease: 'power2.out' }); // the rows below slide up into the gap
+        if (!toast.contains(document.activeElement)) ($('[data-remove]', list) || $('[data-cart-empty] a')).focus();
       };
-      if (motion()) gsap.to(li, { opacity: 0, x: -32, duration: 0.25, ease: 'power2.in', onComplete: drop });
+      if (motion('Flip')) gsap.to(li, { opacity: 0, x: -24, duration: 0.2, ease: 'power2.in', onComplete: drop });
       else drop();
-    });
-    document.querySelector('[data-checkout]').addEventListener('click', () => {
-      document.querySelector('[data-checkout-help]').textContent = 'Online checkout is not connected yet. To order, call +91 88825 55953 or write to support@myfitspark.com.';
     });
   }
   paintCount();
-  window.addEventListener('storage', e => { if (e.key === KEY) { paintCount(); if (list) renderCart(); } });
 
-  // ---------- Preloader and page transitions (one curtain; the head script decides if it starts down) ----------
-  let smooth = null; // Lenis, once created below; paused while the curtain covers the page
-  const lift = () => requestAnimationFrame(() => {
-    if (smooth) smooth.start();
-    root.classList.remove('is-covered', 'is-loading');
-    root.classList.add('is-lifted');
-  });
-  if (root.classList.contains('is-loading')) {
-    const bar = document.querySelector('.curtain__bar');
-    const done = () => {
-      if (bar) { bar.style.animation = 'none'; bar.style.transition = 'transform 0.3s'; bar.style.transform = 'scaleX(1)'; }
-      try { sessionStorage.setItem('fs-seen', '1'); } catch { /* private mode: preloader may show again */ }
-      setTimeout(lift, 350);
-    };
-    const ready = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
-    Promise.race([Promise.all([ready, new Promise(r => setTimeout(r, 900))]), new Promise(r => setTimeout(r, 3500))]).then(done);
-  } else if (root.classList.contains('is-covered')) lift();
-  addEventListener('pageshow', e => { if (e.persisted) lift(); }); // back button restores the page as it was left: covered
-
-  document.addEventListener('click', e => {
-    const a = e.target.closest('a[href]');
-    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reduce()) return;
-    if (a.target && a.target !== '_self' || a.hasAttribute('download')) return;
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || url.pathname === location.pathname || root.classList.contains('is-covered')) return;
-    e.preventDefault();
-    try { sessionStorage.setItem('fs-nav', '1'); } catch { /* no transition on the next page, nothing else */ }
-    root.classList.remove('is-lifted');
-    void document.querySelector('.curtain').offsetWidth; // restart from below
-    root.classList.add('is-covered');
-    setTimeout(() => { location.href = url.href; }, 500);
-  });
-
-  if (!window.gsap) { root.classList.remove('js'); return; } // CDN failed: every panel stays visible
-  gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, SplitText, Flip);
-
-  // Smooth scroll: GSAP's ticker drives Lenis (autoRaf off, or the page scrolls twice a frame). Off for reduced motion.
-  const lenis = window.Lenis && !reduce() ? new Lenis({ autoRaf: false, lerp: 0.1 }) : null;
-  if (lenis) {
-    smooth = lenis;
-    if (root.classList.contains('is-covered')) lenis.stop();
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(t => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-  }
-  // Triggers are measured before lazy images and fonts settle; measure again once they have.
-  window.addEventListener('load', () => ScrollTrigger.refresh());
-  document.fonts.ready.then(() => ScrollTrigger.refresh());
-
-  const stickyOffset = () => ['.nav', '.subnav']
-    .map(s => document.querySelector(s))
-    .filter(el => el && getComputedStyle(el).position === 'sticky')
-    .reduce((h, el) => {
-      const navHidden = document.querySelector('.nav--hidden');
-      if (el === navHidden) return h;
-      return Math.max(h, (navHidden ? 0 : parseFloat(getComputedStyle(el).top)) + el.offsetHeight); // stuck bars stack by their top, not their sum
-    }, 0);
-
-  // The floating bar goes clear and white while it sits over a photo hero.
-  const nav = document.querySelector('.nav');
-  const photoHero = document.querySelector('main > .hero:first-child, main > .story--page:first-child');
-  if (nav && photoHero) ScrollTrigger.create({
-    trigger: photoHero, start: 'top bottom', end: () => `bottom ${nav.offsetHeight + 24}px`,
-    toggleClass: { targets: nav, className: 'nav--over' },
-  });
-  // Hide-on-scroll: away while reading down, back on the first scroll up; never while it holds focus.
-  if (nav) {
-    ScrollTrigger.create({
-      onUpdate: self => {
-        const hide = self.direction === 1 && self.scroll() > 240 && getComputedStyle(nav).position === 'sticky' && !nav.matches(':focus-within');
-        nav.classList.toggle('nav--hidden', hide);
-      },
-    });
-    nav.addEventListener('focusin', () => nav.classList.remove('nav--hidden'));
-  }
-  // Lazy images above the target can load mid-glide and move it, so land exactly at the end.
-  const settle = target => {
-    const el = typeof target === 'string' ? document.querySelector(target) : target;
-    const drift = el.getBoundingClientRect().top - stickyOffset();
-    if (Math.abs(drift) > 2) lenis ? lenis.scrollTo(lenis.scroll + drift, { immediate: true }) : window.scrollBy(0, drift);
+  // ---------- Demo account, checkout and requests: all of it stays in this browser, and passwords are never kept ----------
+  const load = (key, none) => { try { return JSON.parse(localStorage.getItem(key)) || none; } catch { return none; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: lasts for this page */ } };
+  const number = () => `FS-${Math.floor(1e5 + Math.random() * 9e5)}`;
+  let user = load('fs-user', {});
+  let orders = load('fs-orders', []);
+  const bill = (el, items) => {
+    el.innerHTML = items.map(([s, q]) => `<div><dt>${q} × ${CAT[s].name}</dt><dd class="num">${inr(CAT[s].price * q)}</dd></div>`).join('')
+      + `<div><dt>Shipping</dt><dd>Free</dd></div><div class="summary__total"><dt>Total</dt><dd class="num">${inr(items.reduce((a, [s, q]) => a + CAT[s].price * q, 0))}</dd></div>`;
   };
-  const glide = target => lenis
-    ? lenis.scrollTo(target, { offset: -stickyOffset(), duration: 1.1, onComplete: () => settle(target) })
-    : gsap.to(window, {
-    duration: reduce() ? 0 : 0.9, ease: 'power3.inOut',
-    scrollTo: { y: target, offsetY: stickyOffset(), autoKill: true },
-    onComplete: () => settle(target),
-  });
 
-  // ---------- Homepage lineup tabs ----------
-  const tabs = $$('.tab');
-  const panels = $$('.panel');
-  const bar = document.querySelector('.tabs__bar');
-
-  function select(name, { focus = false } = {}) {
-    const tab = tabs.find(t => t.dataset.tab === name);
-    const panel = panels.find(p => p.dataset.panel === name);
-    if (!tab || !panel) return;
-    const barState = Flip.getState(bar);
-    tabs.forEach(t => {
-      const on = t === tab;
-      t.setAttribute('aria-selected', on);
-      t.tabIndex = on ? 0 : -1;
-    });
-    panels.forEach(p => p.classList.toggle('is-active', p === panel));
-    tab.appendChild(bar);
-    const d = reduce() ? 0 : 0.45;
-    Flip.from(barState, { duration: d, ease: 'power3.inOut' });
-    if (d) gsap.fromTo(panel.querySelectorAll('.col'), { autoAlpha: 0, y: 16 },
-      { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.06, ease: 'power2.out', overwrite: true });
-    if (focus) tab.focus();
-  }
-
-  if (tabs.length) {
-    select(tabs.find(t => t.getAttribute('aria-selected') === 'true').dataset.tab);
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(t.dataset.tab));
-      t.addEventListener('keydown', e => {
-        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-        let next = step ? (i + step + tabs.length) % tabs.length : null;
-        if (e.key === 'Home') next = 0;
-        if (e.key === 'End') next = tabs.length - 1;
-        if (next === null) return;
-        e.preventDefault();
-        select(tabs[next].dataset.tab, { focus: true });
-      });
-    });
-  }
-
-  $$('[data-tab-link]').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
-    select(a.dataset.tabLink);
-    glide('#lineup');
-  }));
-
-  // ---------- In-page links (product section bar, policy contents) ----------
-  $$('a[data-scroll]').forEach(a => a.addEventListener('click', e => {
-    const target = document.querySelector(a.getAttribute('href'));
-    if (!target) return;
-    e.preventDefault();
-    glide(target);
-    history.replaceState(null, '', a.getAttribute('href'));
-  }));
-
-  // Product pages: mark the section in view in the sticky bar
-  $$('.subnav__links a').forEach(a => {
-    const section = document.querySelector(a.getAttribute('href'));
-    if (!section) return;
-    ScrollTrigger.create({
-      trigger: section, start: () => `top ${stickyOffset() + 1}px`, end: 'bottom top',
-      onToggle: self => self.isActive ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'),
-    });
-  });
-
-  // ---------- Motion that only runs when the reader allows it ----------
-  const mm = gsap.matchMedia();
-  const STACK = '(prefers-reduced-motion: no-preference) and (min-width: 60.01rem) and (min-height: 37.5rem)';
-  const TRACK = STACK;
-  // One review card arrives: it rises, the avatar pops, the bubble springs from its corner, then the words land
-  const popChat = (el, vars) => gsap.timeline(vars)
-    .to(el, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' })
-    .from(el.querySelector('.chat__avatar'), { scale: 0, duration: 0.45, ease: 'back.out(2)' }, '-=0.35')
-    .from(el.querySelector('.chat__bubble'), { scale: 0.6, opacity: 0, duration: 0.55, ease: 'back.out(1.6)' }, '-=0.3')
-    .from(el.querySelector('.chat__bubble p'), { opacity: 0, y: 8, duration: 0.4, ease: 'power2.out' }, '-=0.2');
-  mm.add('(prefers-reduced-motion: no-preference)', () => {
-    const title = document.querySelector('.hero__title, .page-title');
-    const follow = $$('.hero__lede, .hero .actions, .phead .lede, .phead .actions');
-    document.fonts.ready.then(() => {
-      if (title) SplitText.create(title, {
-        type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
-        onSplit: self => gsap.from(self.lines, { yPercent: 110, duration: 1, delay: title.matches('.hero__title') ? 0.7 : 0, stagger: 0.08, ease: 'power4.out' }),
-      });
-      // Section headings rise line by line as they reach the reader
-      $$('.section-title:not(.visually-hidden), .story__title').forEach(h => SplitText.create(h, {
-        type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
-        onSplit: self => gsap.from(self.lines, { yPercent: 110, duration: 1, stagger: 0.1, ease: 'power4.out', scrollTrigger: { trigger: h, start: 'top 90%', once: true } }),
-      }));
-      if (follow.length) gsap.from(follow, { autoAlpha: 0, y: 16, duration: 0.7, delay: document.querySelector('.hero__title') ? 1 : 0.35, stagger: 0.12, ease: 'power2.out' });
-    });
-
-    // Homepage hero: a dark curtain lifts, the photo settles from a zoom, then follows the pointer a little and drifts on scroll
-    function heroIntro(photo) {
-      const hero = photo.parentElement;
-      gsap.timeline({ defaults: { ease: 'power3.inOut' } })
-        .to('.hero__curtain', { yPercent: -100, duration: 1.1 })
-        .fromTo(photo, { scale: 1.3, transformOrigin: '30% 40%' }, { scale: 1, duration: 2.6, ease: 'power2.out' }, 0.1);
-      gsap.fromTo(photo, { yPercent: 0 }, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-      if (!matchMedia('(pointer: fine)').matches) return;
-      const toX = gsap.quickTo(photo, 'x', { duration: 1.2, ease: 'power3.out' });
-      const toY = gsap.quickTo(photo, 'y', { duration: 1.2, ease: 'power3.out' });
-      hero.addEventListener('pointermove', e => {
-        const r = hero.getBoundingClientRect();
-        toX(((e.clientX - r.left) / r.width - 0.5) * -36);
-        toY(((e.clientY - r.top) / r.height - 0.5) * -24);
-      });
-      hero.addEventListener('pointerleave', () => { toX(0); toY(0); });
-    }
-    // Photo heroes: the picture settles from a slight zoom, then drifts slower than the page (parallax)
-    $$('.hero__photo, .story__photo').forEach(photo => {
-      const frame = photo.parentElement;
-      if (photo.matches('.hero__photo')) return heroIntro(photo);
-      if (photo.matches('.story--page .story__photo')) gsap.fromTo(photo, { scale: 1.15 }, { scale: 1, duration: 2.4, ease: 'power2.out' });
-      else gsap.set(photo, { scale: 1.2 }); // mid-page photos drift both ways, so they need room above and below
-      gsap.fromTo(photo, { yPercent: frame.matches('.hero, .story--page') ? 0 : -8 }, {
-        yPercent: 12, ease: 'none',
-        scrollTrigger: { trigger: frame, start: frame.matches('.hero, .story--page') ? 'top top' : 'top bottom', end: 'bottom top', scrub: true },
-      });
-    });
-    if (document.querySelector('.hero__copy')) gsap.to('.hero__copy', {
-      y: -60, opacity: 0, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'center center', end: 'bottom top', scrub: true },
-    });
-
-    // Product hero: the product rises into its stage, then floats gently
-    const stage = document.querySelector('.phero__media img');
-    if (stage) {
-      gsap.timeline()
-        .from(stage, { scale: 0.85, y: 40, opacity: 0, duration: 1.2, ease: 'power3.out' })
-        .to(stage, { y: -10, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-      gsap.from('.phero__copy > :not(h1)', { opacity: 0, y: 16, duration: 0.7, delay: 0.3, stagger: 0.07, ease: 'power2.out' });
-    }
-
-    // Product and story photos open from the bottom edge up as they arrive
-    $$('.feature__img, .story__card .story__media').forEach(el => gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, {
-      clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power4.out',
-      scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+  function paintAccount() {
+    $$('[data-account-link]').forEach(a => { a.textContent = user.on ? 'Account' : 'Log in'; });
+    if (!$('[data-account]')) return;
+    $('[data-account]').hidden = !user.on;
+    $('[data-auth]').hidden = !!user.on;
+    $('.page-title').textContent = user.on ? `Hello, ${user.name}` : 'Your account';
+    $('[data-account-lede]').textContent = user.on ? user.email : 'You can also order without an account.';
+    const mine = orders.filter(o => user.on && o.email === user.email);
+    $('[data-orders-none]').hidden = mine.length > 0;
+    $('[data-orders]').replaceChildren(...mine.map(o => {
+      const li = document.createElement('li');
+      li.className = 'post';
+      li.innerHTML = '<span class="post__title"></span><span class="post__date"></span>';
+      li.firstChild.textContent = o.what;
+      li.lastChild.textContent = `${o.id}, ${o.date}, ${o.total}`;
+      return li;
     }));
+  }
+  const logIn = u => { user = { ...u, on: true }; save('fs-user', user); paintAccount(); scrollTo(0, 0); };
+  if ($('[data-logout]')) $('[data-logout]').addEventListener('click', () => { user.on = false; save('fs-user', user); paintAccount(); $('#l-email').focus(); });
 
-    // Buyer reviews: each card rises in turn, the avatar pops, the bubble springs from its corner, then the words land
-    const chats = $$('.chat');
-    if (chats.length && !matchMedia(TRACK).matches) { // on wide screens the review track pops them in sideways instead
-      gsap.set(chats, { opacity: 0, y: 40 });
-      ScrollTrigger.batch(chats, {
-        start: 'top 85%', once: true,
-        onEnter: els => els.forEach((el, i) => popChat(el, { delay: i * 0.15 })),
-      });
-    }
+  const buying = $('[data-checkout]');
+  function paintCheckout() {
+    const items = read();
+    buying.hidden = !items.length;
+    $('[data-checkout-empty]').hidden = items.length > 0;
+    bill($('[data-bill]'), items);
+  }
+  if (buying) {
+    paintCheckout();
+    if (user.on) [['name', user.name], ['email', user.email], ['phone', user.phone]].forEach(([k, v]) => { $(`#o-${k}`).value = v || ''; });
+  }
 
-    // The one reveal: cards and tiles rise in groups, their photos settling from a zoom
-    const reveal = $$('[data-reveal]').filter(el => !(el.matches('.feature') && matchMedia(STACK).matches)); // stacked features move by sticking instead
-    if (reveal.length) {
-      gsap.set(reveal, { opacity: 0, y: 60 }); // opacity, not autoAlpha: lazy images inside visibility:hidden never load
-      ScrollTrigger.batch(reveal, {
-        start: 'top 88%', once: true,
-        onEnter: els => {
-          gsap.to(els, { opacity: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out' });
-          gsap.from(els.map(el => el.querySelector('.card__media img, .video__thumb img')).filter(Boolean),
-            { scale: 1.12, duration: 1.4, stagger: 0.12, ease: 'power3.out' });
-        },
-      });
-    }
-  });
+  const sent = {
+    login(form, get) {
+      const email = get('Email').toLowerCase();
+      logIn(user.email === email ? user : { email, name: email.split('@')[0] });
+    },
+    join(form, get) { logIn({ name: get('Full name'), email: get('Email').toLowerCase(), phone: get('Mobile number') }); },
+    request(form, get) {
+      $('[data-form-status]', form).textContent = `Thank you. Your request number is ${number()}. This is a demo, so nothing was sent.`;
+      form.reset();
+    },
+    order(form, get) {
+      const items = read(); // another tab may have changed the cart
+      if (!items.length) return paintCheckout();
+      const id = number();
+      bill($('[data-placed-bill]'), items);
+      $('[data-placed-id]').textContent = `Order ${id}`;
+      $('[data-placed-to]').textContent = `Going to ${get('Full name')}, ${get('Address')}, ${get('City')} ${get('PIN code')}. Payment: ${get('Payment')}.`;
+      orders = [{ id, email: get('Email').toLowerCase(), date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+        what: items.map(([s, q]) => `${q} × ${CAT[s].name}`).join(', '), total: $('[data-placed-bill] .summary__total dd').textContent }, ...orders];
+      save('fs-orders', orders);
+      if (!user.on) { user = { name: get('Full name'), email: get('Email').toLowerCase(), phone: get('Mobile number'), on: true }; save('fs-user', user); paintAccount(); } // so "See your orders" has something to show
+      items.forEach(([s]) => setQty(s, 0));
+      buying.hidden = true;
+      $('[data-placed]').hidden = false;
+      $('[data-checkout-lede]').textContent = `Thank you, ${get('Full name')}.`;
+      const h = $('.page-title');
+      h.textContent = 'Order placed';
+      scrollTo(0, 0);
+      h.focus({ preventScroll: true });
+    },
+  };
+  paintAccount();
+  addEventListener('storage', e => { if (e.key === KEY) { paintCount(); if (list) renderCart(); if (buying && $('[data-placed]').hidden) paintCheckout(); } });
+  addEventListener('pageshow', e => { if (e.persisted) { paintCount(); if (list) renderCart(); if (buying && $('[data-placed]').hidden) paintCheckout(); } }); // back button shows an old copy of the page
 
-  // Reviews as a horizontal track: the section stays on screen while scrolling down slides the cards sideways (sticky stage)
-  mm.add(TRACK, () => {
-    const section = document.querySelector('.quotes');
-    const row = section && section.querySelector('.chats');
-    if (!row) return;
-    section.classList.add('is-track');
-    const stage = section.querySelector('.container');
-    const inner = () => { const cs = getComputedStyle(stage); return stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); };
-    const travel = () => { const last = row.lastElementChild; return Math.max(0, last.offsetLeft + last.offsetWidth - inner()); }; // the last card stops at the content edge, not the window edge
-    const size = () => section.style.setProperty('--track-h', `${innerHeight + travel()}px`);
-    size();
-    ScrollTrigger.addEventListener('refreshInit', size);
-    const slide = gsap.to(row, {
-      x: () => -travel(), ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true },
-    });
-    // Cards already in view when the section arrives pop in turn; the rest pop as the track brings them in
-    const cards = [...row.querySelectorAll('.chat')];
-    const seen = cards.filter(el => el.offsetLeft < inner() * 0.92);
-    gsap.set(cards, { opacity: 0, y: 40 });
-    ScrollTrigger.create({ trigger: section, start: 'top 70%', once: true, onEnter: () => seen.forEach((el, i) => popChat(el, { delay: i * 0.15 })) });
-    cards.filter(el => !seen.includes(el)).forEach(el =>
-      ScrollTrigger.create({ trigger: el, containerAnimation: slide, start: 'left 92%', once: true, onEnter: () => popChat(el) }));
-    return () => { section.classList.remove('is-track'); section.style.removeProperty('--track-h'); ScrollTrigger.removeEventListener('refreshInit', size); };
-  });
+  // ---------- Product photos ----------
+  const main = $('.gallery__main img');
+  $$('[data-shot]').forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    main.removeAttribute('srcset');
+    main.src = a.href;
+    main.alt = main.alt.replace(/(, photo \d)?$/, `, photo ${$$('[data-shot]').indexOf(a) + 1}`);
+    $$('[data-shot]').forEach(x => x.toggleAttribute('aria-current', x === a));
+    a.setAttribute('aria-current', 'true');
+  }));
 
-  // Product features as stacked cards: each sticks under the bars and the next slides over it (desktop only)
-  mm.add(STACK, () => {
-    const cards = $$('.features .feature');
-    if (cards.length < 2) return;
-    const wrap = cards[0].parentElement;
-    const top = () => `top ${stickyOffset() + 24}px`;
-    wrap.classList.add('is-stacked');
-    // Cards stick under the bars (CSS position: sticky); one taller than the space left could never be seen whole, so cap it
-    const room = () => {
-      wrap.style.setProperty('--stack-top', `${stickyOffset() + 24}px`);
-      wrap.style.setProperty('--stack-room', `${innerHeight - stickyOffset() - 48}px`);
+  // ---------- Compare: on small screens, two models at a time ----------
+  $$('[data-compare]').forEach(table => {
+    const names = $$('.cmp__model span', table).map(el => el.textContent);
+    const shown = names.length > 3 ? [1, 3] : [0, names.length - 1]; // the action cameras open on the i15 and the Dolphin 2.0
+    const bar = document.createElement('div');
+    bar.className = 'cmp-pick';
+    bar.innerHTML = ['Compare', 'With'].map(l => `<label>${l}<select>${names.map((n, i) => `<option value="${i}">${n}</option>`).join('')}</select></label>`).join('');
+    const picks = $$('select', bar);
+    const paint = () => {
+      picks.forEach((p, i) => { p.value = shown[i]; });
+      $$('tr', table).forEach(tr => [...tr.cells].slice(1).forEach((c, i) => { c.classList.toggle('is-off', !shown.includes(i)); c.style.order = shown.indexOf(i) + 1; }));
     };
-    room();
-    ScrollTrigger.addEventListener('refreshInit', room);
-    cards.slice(0, -1).forEach((card, i) => {
-      gsap.to(card, { scale: 0.92, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: top, scrub: true } });
-    });
-    return () => { wrap.classList.remove('is-stacked'); ScrollTrigger.removeEventListener('refreshInit', room); };
+    picks.forEach((p, i) => p.addEventListener('change', () => {
+      const v = Number(p.value);
+      if (shown[1 - i] === v) shown[1 - i] = shown[i]; // picking the other column's model swaps them
+      shown[i] = v;
+      paint();
+    }));
+    table.parentElement.before(bar);
+    paint();
   });
 
-  // Cards and lineup columns: the product turns toward the pointer (mouse and trackpad only)
-  mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
-    const off = [];
-    $$('.card, .col').forEach(box => {
-      const img = box.querySelector('.card__media img, .col__img');
-      if (!img) return;
-      gsap.set(img, { transformPerspective: 900 });
-      const rx = gsap.quickTo(img, 'rotationX', { duration: 0.6, ease: 'power3' });
-      const ry = gsap.quickTo(img, 'rotationY', { duration: 0.6, ease: 'power3' });
-      const sc = gsap.quickTo(img, 'scale', { duration: 0.6, ease: 'power3' });
-      const move = e => {
-        const r = box.getBoundingClientRect();
-        ry(((e.clientX - r.left) / r.width - 0.5) * 16);
-        rx(((e.clientY - r.top) / r.height - 0.5) * -16);
-        sc(1.06);
-      };
-      const leave = () => { rx(0); ry(0); sc(1); };
-      box.addEventListener('pointermove', move);
-      box.addEventListener('pointerleave', leave);
-      off.push(() => { box.removeEventListener('pointermove', move); box.removeEventListener('pointerleave', leave); });
+  // ---------- Homepage tabs ----------
+  const tabs = $$('.tab');
+  const bar = $('.tabs__bar');
+  function select(tab, focus) {
+    const from = motion('Flip') && bar.offsetParent ? Flip.getState(bar) : null;
+    tabs.forEach(t => { t.setAttribute('aria-selected', t === tab); t.tabIndex = t === tab ? 0 : -1; });
+    $$('.panel').forEach(p => p.classList.toggle('is-active', p.dataset.panel === tab.dataset.tab));
+    tab.append(bar);
+    if (from) Flip.from(from, { duration: 0.35, ease: 'power3.out' });
+    if (focus) tab.focus();
+    if (has('ScrollTrigger')) ScrollTrigger.refresh();
+  }
+  if (tabs.length) {
+    select(tabs[0]);
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', e => {
+        const to = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        select(tabs[to], true);
+      });
     });
-    return () => off.forEach(f => f());
-  });
+  }
 
-  // Hero clip: plays unless the visitor prefers less motion; the button pauses it either way
-  const clip = document.querySelector('.hero__video');
-  const clipBtn = document.querySelector('.hero__toggle');
-  if (clip && clipBtn) {
-    const set = play => {
-      if (play) clip.play().catch(() => {}); else clip.pause();
-      clipBtn.textContent = play ? 'Pause video' : 'Play video';
-    };
-    clipBtn.hidden = false;
-    clipBtn.addEventListener('click', () => set(clip.paused));
-    set(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // ---------- Product bar: mark the section in view ----------
+  const seen = new IntersectionObserver(es => es.forEach(e => {
+    const a = $(`.subnav__links a[href="#${e.target.id}"]`);
+    if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  }), { rootMargin: '-30% 0px -69% 0px' });
+  $$('.subnav__links a').forEach(a => { const s = $(a.hash); if (s) seen.observe(s); });
+
+  // On phones that bar rests while the page's own Add to cart is on screen
+  const buy = $('.phero [data-add]');
+  if (buy) new IntersectionObserver(([e]) => $('.subnav').classList.toggle('subnav--rest', e.isIntersecting), { threshold: 1 }).observe(buy);
+
+  // ---------- Hero scenes: the next one opens through a circle, from the lens or lamp in it ----------
+  const scenes = $$('.hero__scene'), picks = $$('.hero__pick'), pauser = $('.hero__toggle');
+  let scene = 0, opening, playing;
+  function show(n) {
+    if (n === scene) return;
+    opening?.progress(1); // a quick second pick finishes the first
+    const old = scenes[scene], next = scenes[n];
+    scene = n;
+    next.classList.add('is-on');
+    $$('.hero__item').forEach((x, i) => x.classList.toggle('is-on', i === n));
+    picks.forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+    const done = () => { old.classList.remove('is-on'); if (has('gsap')) gsap.set([next, old.querySelector('img')], { clearProps: 'all' }); };
+    if (!motion()) return done();
+    const at = getComputedStyle(next).getPropertyValue('--lens');
+    scenes.forEach(x => { x.style.zIndex = x === next ? -1 : -2; });
+    opening = gsap.fromTo(next, { clipPath: `circle(0% at ${at})` }, { clipPath: `circle(145% at ${at})`, duration: 1.1, ease: 'power2.inOut', onComplete: done });
+    gsap.fromTo('.hero__item.is-on > *', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.35, stagger: 0.08, ease: 'power3.out', clearProps: 'all' });
+  }
+  // One round on its own, 6 s a scene, with a pause button; a pick ends it
+  function play(left) {
+    playing = gsap.timeline({ onComplete: () => { show((scene + 1) % scenes.length); if (left > 1) play(left - 1); else stop(); } })
+      .fromTo(picks[scene].lastElementChild, { scaleX: 0 }, { scaleX: 1, duration: 6, ease: 'none', clearProps: 'transform' })
+      .fromTo(scenes[scene].querySelector('img'), { scale: 1 }, { scale: 1.05, duration: 7, ease: 'none' }, 0);
+  }
+  function stop() {
+    playing?.kill();
+    if (has('gsap')) gsap.set('.hero__time', { clearProps: 'all' });
+    pauser.hidden = true;
+  }
+  picks.forEach((b, i) => b.addEventListener('click', () => { stop(); $('.hero__copy').setAttribute('aria-live', 'polite'); show(i); }));
+  if (picks.length && motion()) {
+    pauser.hidden = false;
+    pauser.addEventListener('click', () => { playing.paused(!playing.paused()); pauser.textContent = playing.paused() ? 'Play' : 'Pause'; });
+    play(scenes.length);
   }
 
   // Creator videos play in place; a modified click still opens YouTube
-  $$('.video__thumb[data-yt]').forEach(a => a.addEventListener('click', e => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  $$('.video__thumb').forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     const f = document.createElement('iframe');
     f.className = 'video__frame';
     f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&rel=0`;
-    f.title = a.closest('.video').querySelector('.video__title').textContent;
+    f.title = $('.video__title', a.closest('.video')).textContent;
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;
     a.replaceWith(f);
     f.focus();
   }));
+
+  // ---------- Motion, only when the reader allows it ----------
+  if (!motion('ScrollTrigger')) return;
+  // Smooth scroll: GSAP's ticker drives Lenis, so both move in the same frame. anchors: in-page links glide too.
+  if (has('Lenis') && matchMedia('(pointer: fine)').matches) {
+    const lenis = new Lenis({ autoRaf: false, lerp: 0.12, anchors: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+  // The main heading rises once, except where its words change later (SplitText would put the old ones back)
+  const title = $('.hero__title, .page-title:not([data-live]), .story__title');
+  if (title && has('SplitText')) document.fonts.ready.then(() => SplitText.create(title, {
+    type: 'lines', mask: 'lines', autoSplit: true,
+    onSplit: self => gsap.from(self.lines, { yPercent: 105, duration: 0.5, stagger: 0.06, ease: 'power3.out' }),
+  }));
+  // Cards below the fold fade in as they arrive; whatever is already on screen stays put
+  const later = $$('[data-reveal]').filter(el => el.getBoundingClientRect().top > innerHeight);
+  if (later.length) {
+    gsap.set(later, { opacity: 0 });
+    ScrollTrigger.batch(later, { start: 'top 92%', once: true, onEnter: els => gsap.to(els, { opacity: 1, duration: 0.4, ease: 'power2.out', clearProps: 'opacity' }) });
+  }
+  addEventListener('load', () => ScrollTrigger.refresh());
 })();

@@ -1,67 +1,45 @@
----
-name: DJI (from getdesign.md, slug "dji")
-source: https://getdesign.md/dji/design-md
-note: Trimmed copy of the catalog DESIGN.md. Tokens are applied in site/tokens.css.
-colors:
-  primary: "#d93f00"        # every action, always a pill (FitSpark orange, deepened for white text)
-  spark: "#fc4c01"          # brand orange, glow and decoration only
-  amber: "#ffb000"          # glow partner
-  store-blue: "#0060ef"
-  store-blue-tint: "#deeafd"
-  on-primary: "#ffffff"
-  link: "#d93f00"
-  tier-orange: "#be4e04"    # small rank labels only, never a fill
-  canvas: "#ffffff"
-  canvas-soft: "#f7f9fa"    # feature-link band, panels
-  fog: "#f5f5f5"            # product tile backdrop
-  announce: "#fafafa"
-  media-black: "#000000"    # store feature media tiles
-  footer: "#272727"
-  footer-link: "#b3b3b3"
-  footer-divider: "#414141"
-  ink: "#262626"            # never pure black text
-  ink-secondary: "#595959"
-  ink-tertiary: "#8c8c8c"
-  steel: "#9fa3a6"          # spec captions
-  hairline: "#f0f0f0"
-  divider: "#e8e8e8"
-  card-border: "#d9d9d9"
-typography:
-  family: Open Sans, the only family. Weights 400 (body, buttons), 500 (feature titles), 600 (headings). Tracking always negative and tighter as type grows: -0.01em body, -0.02em titles (h3, card and video names), -0.03em section and display heads.
-  display-xl: 48px/1.08 600
-  display: 40px/1.2 600
-  spec-value: 40px/1.2 400
-  heading: 32px/1.125 600
-  title-md: 24px/1.17 600
-  price: 20px/1.2 600
-  body: 16px/1.5 400
-  ui: 14px/1.43 400
-  caption: 12px/1.33 400
-rounded: { none: 0, xs: 4px, sm: 8px, xl: 60px, xxl: 64px, pill: 100px, full: 9999px }
-spacing: { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32, xxxl: 40, huge: 48, section: 64 }
----
+# FitSpark design
 
-## Overview
-A brightly lit product showroom. White canvas tiled edge to edge with studio photography: a full-height hero of one product, then square-cornered product tiles split by thin white gutters, each a soft grey render with its name set large above it. Type is Open Sans in near-black ink at stepped opacities, tracked slightly tight.
+FitSpark's line is "True specs. Nothing fake." The design has one job: let people check that claim. Compare tables, plain prices and other people's test videos come before decoration.
 
-Colour is used almost only for action: every primary action is a pill in one FitSpark orange; secondary actions are 1px ink outline pills; hero actions over photography are white ghost pills. A small burnt-orange label marks product rank and is the only warm accent.
+Values live in `site/tokens.css`. This file explains how to use them.
 
-Page rhythm: announcement bar, white nav, photographic hero, product tiles, centred section heading with a comparison or editorial grid, a pale grey feature-link band, a charcoal footer.
+## Colour
 
-## Key components
-- product-tile: fog backdrop, 0 radius, 16px white gutters, centred name, tagline and two pills above the render.
-- comparison-tabs: inactive tabs ink-secondary, active tab ink with an ink underline on a hairline track.
-- spec-column: render, model name (24px/400), orange pill, then spec rows with the value at 40px/400 and a steel caption.
-- media-tile: black background, white heading over product or lifestyle photography, square corners.
-- feature-link-band: canvas-soft, 64px vertical padding, three centred columns.
-- footer: charcoal, white column heads, links in footer-link grey, divider rules.
+- White paper (`#ffffff`), warm near-black ink (`#1b1a19`), light grey `#f5f5f5` behind products. Product pictures are shot on white, so the paper stays white.
+- Orange `#d13c00` is the brand's `#fc4c01` made darker, so white text on it passes 4.5:1. Use it for the button that buys. Links in text are `#b83400`.
+- Near-black `#161514` is for the proof section, the footer and the top strip.
+- No gradients, glows or glass, except the dark fade behind the hero words.
 
-## Do
-- Let photography fill square, gutter-separated tiles.
-- Use the one orange for every primary action, always as a pill; pair it with a 1px ink outline pill.
-- Keep shadows for floating elements only.
+## Type
 
-## Don't
-- Don't round photo tiles, cards or media tiles.
-- Don't use orange for buttons or large fills.
-- Don't use pure black text, headings heavier than 600, or positive tracking.
+- Archivo for everything. Headings use its wide cut (`--wide`) at weight 650. Body text uses the normal width.
+- Sentence case. No small capital labels above headings.
+
+## Layout
+
+- Container 1360px. Corners 10px. Text is left-aligned.
+- The homepage hero is a widescreen scene from the Dolphin 2.0 campaign, full width, with the words on its empty side and a dark bar under it for the name, price, Buy now and the scene tabs. Three scenes, one claim each. On phones the words sit under the picture.
+- The compare table is the signature. Every model answers the same questions. Phones show two models, each picked from a list.
+- On phones, product pages keep price and Add to cart along the bottom edge, except while the page's own button is on screen.
+
+## Buying
+
+- The return rule sits next to the Add to cart button, not only on the policy page.
+- "Best for" lines come from the specs. Do not claim more than the spec table shows.
+- Never show a struck-through price or a rating that the store does not list.
+
+## Motion
+
+Only these, and only when the reader has not asked for reduced motion:
+
+| What | How |
+|---|---|
+| Main heading | Lines rise once, 0.5s |
+| Hero scenes | The next scene opens through a circle from the lens or lamp in it, 1.1s. Plays one round on its own, 6s a scene, with a pause button; a pick ends it. Still with reduced motion |
+| Cards below the first screen | Fade in once, 0.4s |
+| Add to cart | The photo flies to the cart, if the cart is on screen |
+| Tabs, cart rows | The underline slides; rows close the gap |
+| Menu bar | Hides on scroll down, on wide screens |
+
+Do not add a preloader, page curtain, pinned cards, sideways scrolling, moving text strip, tilt or cursor effects. Everything must work when a script fails to load.

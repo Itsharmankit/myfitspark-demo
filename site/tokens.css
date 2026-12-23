@@ -1,26 +1,19 @@
 :root {
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
-  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
-  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px; --section-y: 112px; --title-gap: 56px;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  /* DJI system from ../DESIGN.md (getdesign.md, slug dji) */
-  --color-paper: #ffffff; --color-paper-2: #f7f9fa; --color-paper-3: #f5f5f5;
-  --color-ink: #262626; --color-ink-2: #595959; --color-muted: #8c8c8c;
-  --color-rule: #e8e8e8; --color-hairline: #f0f0f0; --color-steel: #9fa3a6;
-  --color-accent: #d93f00; --color-accent-hover: #c93a00; --color-accent-active: #b83400; --color-accent-ink: #ffffff; --color-focus: #d93f00;
-  --color-spark: #fc4c01; --color-amber: #ffb000; /* FitSpark brand orange and a warm partner: glow and decoration only, never under text (3.4:1 on white) */
-  --color-link: #d93f00; --color-tier: #be4e04;
-  --color-on-photo: #ffffff; --color-on-photo-2: #e6e6e6; --color-scrim: rgba(12, 14, 16, 0.72); --color-scrim-0: rgba(12, 14, 16, 0);
-  --color-media: #0b0b0b; --color-media-ink: #ffffff; --color-media-ink-2: #b3b3b3;
-  --color-footer: #272727; --color-footer-ink: #ffffff; --color-footer-link: #b3b3b3; --color-footer-rule: #414141;
-  --color-shadow: rgba(0, 0, 0, 0.1);
-  --font-display: "Open Sans", ui-sans-serif, system-ui, sans-serif; --font-body: "Open Sans", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
-  --radius-card: 8px; --radius-pill: 9999px; --radius-tile: 0px; --rule-hair: 1px; --shadow-card: none; --shadow-float: 0 8px 16px var(--color-shadow);
-  --tracking-display: -0.03em; --tracking-title: -0.02em; --tracking-body: -0.01em; /* tighter only as type grows */
-  --display-weight: 600;
+  /* FitSpark's own system: see ../DESIGN.md */
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.1875rem; --text-xl: 1.5rem; --text-2xl: 2rem;
+  --text-display: clamp(2.5rem, 4.4vw + 0.75rem, 5rem); --text-page: clamp(2rem, 2.6vw + 1rem, 3.5rem); --text-section: clamp(1.625rem, 1.7vw + 1rem, 2.75rem); --text-title: 1.1875rem; --text-lead: clamp(1.0625rem, 0.3vw + 1rem, 1.25rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1360px; --gutter: 56px; --gap: 24px; --section-y: 104px; --title-gap: 40px;
+  --z-raised: 1; --z-nav: 300; --z-toast: 400; --z-skip: 500;
+  --color-paper: #ffffff; --color-paper-2: #f5f5f5; --color-paper-3: #ebebeb; --color-ink: #1b1a19; --color-ink-2: #56534f; --color-rule: #dedbd8; --color-field: #85807b;
+  /* Brand orange #fc4c01 is deepened so white text on it, and orange text on white, both pass 4.5:1 */
+  --color-accent: #d13c00; --color-accent-hover: #b83400; --color-accent-active: #9c2c00; --color-accent-ink: #ffffff; --color-link: #b83400; --color-spark: #fc4c01; --color-focus: #1b1a19;
+  --color-dark: #161514; --color-dark-2: #2a2826; --color-on-dark: #ffffff; --color-on-dark-2: #bdb8b3; --color-dark-rule: #3f3c39; --color-scrim: rgba(22, 21, 20, 0.72);
+  --color-error: #b3151f; --color-shadow: rgba(27, 26, 25, 0.16);
+  --font-display: "Archivo", "Arial", sans-serif; --font-body: "Archivo", "Arial", sans-serif; --wide: 122%;
+  --radius: 10px; --radius-sm: 6px; --rule-hair: 1px; --shadow-float: 0 8px 24px var(--color-shadow);
+  --display-weight: 650; --tracking-display: -0.02em; --tracking-title: -0.01em;
 }
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-y: 72px; --title-gap: 32px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --gap: 12px; --section-y: 56px; --title-gap: 24px; } }

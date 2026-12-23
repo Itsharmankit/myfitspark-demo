@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | MyFitSpark</title>
+  <meta name="description" content="Delivery details and payment for your MyFitSpark order.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="./img/icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="./vendor/archivo.woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css?v=16">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <p class="announce">Free ₹3,500 hardwire kit with the <a href="./dc-102-pro.html">DC-102 Pro+</a> and <a href="./dc-101-proadas.html">DC-101 ProADAS</a></p>
+  <header class="nav">
+    <div class="container nav__inner">
+      <a class="nav__brand" href="./" aria-label="MyFitSpark home"><span class="logo" aria-hidden="true"></span></a>
+      <nav class="nav__menu" id="menu" aria-label="Main">
+        <ul class="nav__links"><li><a href="./action-cameras.html">Action cameras</a></li><li><a href="./dash-cameras.html">Dash cameras</a></li><li><a href="./projectors.html">Projectors</a></li><li><a href="./videos.html">Video reviews</a></li><li><a href="./support.html">Support</a></li><li><a href="./login.html" data-account-link>Log in</a></li></ul>
+      </nav>
+      <a class="nav__cart" href="./cart.html" aria-label="Cart"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 8h12l-1 12H7L6 8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="nav__count num" data-cart-count hidden>0</span></a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="phead" aria-labelledby="cotitle">
+      <div class="container">
+        <h1 id="cotitle" class="page-title" tabindex="-1" data-live>Checkout</h1>
+        <p class="lede" data-checkout-lede>Free shipping. Arrives five to seven days after it ships.</p>
+      </div>
+    </section>
+    <section class="section section--tight" aria-label="Delivery details">
+      <div class="container cart" data-checkout hidden>
+        <form class="form" method="post" data-form="order">
+          <div class="form__grid">
+            <div class="field"><label for="o-name">Full name</label><input id="o-name" name="Full name" type="text" autocomplete="name" required><span class="field__error" id="o-name-err" hidden></span></div>
+            <div class="field"><label for="o-phone">Mobile number</label><input id="o-phone" name="Mobile number" type="tel" autocomplete="tel" pattern="[0-9+ ]{10,15}" required><span class="field__error" id="o-phone-err" hidden></span></div>
+            <div class="field"><label for="o-email">Email</label><input id="o-email" name="Email" type="email" autocomplete="email" required><span class="field__error" id="o-email-err" hidden></span></div>
+            <div class="field"><label for="o-pin">PIN code</label><input id="o-pin" name="PIN code" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" required><span class="field__error" id="o-pin-err" hidden></span></div>
+            <div class="field"><label for="o-address">Address</label><input id="o-address" name="Address" type="text" autocomplete="street-address" required><span class="field__error" id="o-address-err" hidden></span></div>
+            <div class="field"><label for="o-city">City</label><input id="o-city" name="City" type="text" autocomplete="address-level2" required><span class="field__error" id="o-city-err" hidden></span></div>
+            <div class="field"><label for="o-pay">Payment</label><select id="o-pay" name="Payment" required><option value="">Choose one</option><option>UPI</option><option>Card</option><option>EMI on a card</option><option>Net banking</option><option>Wallet</option></select><span class="field__error" id="o-pay-err" hidden></span></div>
+          </div>
+          <button class="btn btn--primary" type="submit" disabled>Place order</button>
+        </form>
+        <aside class="summary" aria-labelledby="cosum">
+          <h2 id="cosum" class="summary__title">Your order</h2>
+          <dl class="summary__rows" data-bill></dl>
+          <p class="summary__policy"><strong>No returns or cancellations.</strong> Report a defect within 24 hours of delivery and it is replaced. <a href="./policies.html#returns">Read the policy</a></p>
+          <a href="./cart.html">Change the cart</a>
+        </aside>
+      </div>
+      <div class="container cart__empty" data-checkout-empty>
+        <p class="cart__empty-text">Your cart is empty.</p>
+        <noscript><p>Checkout needs JavaScript.</p></noscript>
+        <a class="btn btn--primary" href="./action-cameras.html">Shop action cameras</a>
+      </div>
+      <div class="container" data-placed hidden>
+        <div class="summary placed">
+          <h2 class="summary__title" data-placed-id></h2>
+          <dl class="summary__rows" data-placed-bill></dl>
+          <p class="summary__policy" data-placed-to></p>
+          <p class="summary__help">This is a demo, so nothing was charged and nothing will be delivered.</p>
+          <div class="actions"><a class="btn btn--primary" href="./login.html">See your orders</a><a class="btn btn--outline" href="./">Keep shopping</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__cols">
+        <div class="footer__brand">
+          <span class="logo" role="img" aria-label="MyFitSpark"></span>
+          <p>True specs. Nothing fake.</p>
+          <address>FitSpark India Pvt. Ltd.<br>Khasra no. 703/2, Rajinder Lakra Marg,<br>Mundka, Delhi 110041</address>
+        </div>
+        <div>
+          <h2 class="footer__head">Shop</h2>
+          <ul>
+            <li><a href="./action-cameras.html">Action cameras</a></li>
+            <li><a href="./dash-cameras.html">Dash cameras</a></li>
+            <li><a href="./projectors.html">Projectors</a></li>
+            <li><a href="./wireless-mic.html">Wireless mic</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer__head">Help</h2>
+          <ul>
+            <li><a href="./support.html#faq">Questions</a></li>
+            <li><a href="./support.html#warranty">Register a warranty</a></li>
+            <li><a href="tel:+9199999999">+91 9999 9999</a></li>
+            <li><a href="mailto:fitspark@example.com">fitspark@example.com</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer__head">FitSpark</h2>
+          <ul>
+            <li><a href="./about.html">Our story</a></li>
+            <li><a href="./blog.html">Journal</a></li>
+            <li><a href="https://www.instagram.com/my_fitspark/">Instagram</a></li>
+            <li><a href="https://www.facebook.com/myfitspark/">Facebook</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <p>Demo design for FitSpark. This is not the official store, and orders are not real.</p>
+        <ul>
+          <li><a href="./policies.html#shipping">Shipping</a></li>
+          <li><a href="./policies.html#returns">Returns</a></li>
+          <li><a href="./policies.html#warranty-policy">Warranty policy</a></li>
+          <li><a href="./policies.html#privacy">Privacy</a></li>
+          <li><a href="./policies.html#terms">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./vendor/gsap.min.js" defer></script>
+  <script src="./vendor/ScrollTrigger.min.js" defer></script>
+  <script src="./vendor/SplitText.min.js" defer></script>
+  <script src="./vendor/Flip.min.js" defer></script>
+  <script src="./vendor/lenis.min.js" defer></script>
+  <script src="./catalog.js?v=16" defer></script>
+  <script src="./main.js?v=16" defer onerror="document.documentElement.classList.remove('js')"></script>
+</body>
+</html>
