@@ -5,70 +5,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Log in or create an account | MyFitSpark</title>
   <meta name="description" content="Log in to MyFitSpark or create an account.">
-  <link rel="icon" href="https://admin.myfitspark.com/assets/img/favicon/Fav-icon-f.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=15">
-  <link rel="stylesheet" href="./fx/magnetic.css?v=15">
-  <link rel="stylesheet" href="./fx/spotlight.css?v=15">
-  <script>(function(h){h.classList.add('js');try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(!sessionStorage.getItem('fs-seen'))h.classList.add('is-covered','is-loading');else if(sessionStorage.getItem('fs-nav'))h.classList.add('is-covered');sessionStorage.removeItem('fs-nav')}catch(e){}})(document.documentElement);</script>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="./img/icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="./vendor/archivo.woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css?v=16">
+  <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-  <div class="curtain" aria-hidden="true"><img class="curtain__logo" src="./logo.svg" alt="" width="220" height="38"><span class="curtain__bar"></span></div>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="announce">
-    <p class="container announce__inner">Free ₹3,500 hardwire kit with two dash cams. <a href="./dash-cameras.html">Compare dash cams</a></p>
-  </div>
+  <p class="announce">Free ₹3,500 hardwire kit with the <a href="./dc-102-pro.html">DC-102 Pro+</a> and <a href="./dc-101-proadas.html">DC-101 ProADAS</a></p>
   <header class="nav">
     <div class="container nav__inner">
-      <a class="nav__brand" href="./" aria-label="MyFitSpark home">
-        <span class="nav__logo" aria-hidden="true"></span>
-      </a>
-      <nav aria-label="Main">
-        <ul class="nav__links"><li><a href="./action-cameras.html">Action cameras</a></li><li><a href="./dash-cameras.html">Dash cameras</a></li><li><a href="./projectors.html">Projectors</a></li><li><a href="./support.html">Support</a></li></ul>
+      <a class="nav__brand" href="./" aria-label="MyFitSpark home"><span class="logo" aria-hidden="true"></span></a>
+      <nav class="nav__menu" id="menu" aria-label="Main">
+        <ul class="nav__links"><li><a href="./action-cameras.html">Action cameras</a></li><li><a href="./dash-cameras.html">Dash cameras</a></li><li><a href="./projectors.html">Projectors</a></li><li><a href="./videos.html">Video reviews</a></li><li><a href="./support.html">Support</a></li><li><a href="./login.html" aria-current="page" data-account-link>Log in</a></li></ul>
       </nav>
-      <div class="nav__tools">
-        <a class="nav__login" href="./login.html">Log in</a>
-        <a class="nav__cart" href="./cart.html" aria-label="Cart">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 8h12l-1 12H7L6 8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span class="nav__count num" data-cart-count hidden>0</span>
-        </a>
-      </div>
+      <a class="nav__cart" href="./cart.html" aria-label="Cart"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 8h12l-1 12H7L6 8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="nav__count num" data-cart-count hidden>0</span></a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     </div>
   </header>
   <main id="main">
     <section class="phead" aria-labelledby="logtitle">
       <div class="container">
-        <h1 id="logtitle" class="page-title">Your account</h1>
-        <p class="lede">Track orders and keep your warranty in one place.</p>
+        <h1 id="logtitle" class="page-title" data-live>Your account</h1>
+        <p class="lede" data-account-lede>You can also order without an account.</p>
       </div>
     </section>
     <section class="section section--tight" aria-label="Log in or create an account">
-      <div class="container auth">
-        <div class="auth__panel" data-reveal>
+      <div class="container" data-account hidden>
+        <h2 class="auth__title">Your orders</h2>
+        <ul class="posts orders" data-orders></ul>
+        <p data-orders-none>No orders yet.</p>
+        <button class="btn btn--outline" type="button" data-logout>Log out</button>
+      </div>
+      <div class="container auth" data-auth>
+        <div class="auth__panel">
           <h2 class="auth__title">Log in</h2>
-          <form class="form" data-endpoint="" novalidate>
+          <form class="form" method="post" data-form="login">
           <div class="form__grid">
-            <div class="field"><label for="l-email">Email</label><input id="l-email" name="l-email" type="email" autocomplete="email" required></div>
-            <div class="field"><label for="l-pass">Password</label><input id="l-pass" name="l-pass" type="password" autocomplete="current-password" required></div>
+            <div class="field"><label for="l-email">Email</label><input id="l-email" name="Email" type="email" autocomplete="email" required><span class="field__error" id="l-email-err" hidden></span></div>
+            <div class="field"><label for="l-pass">Password</label><input id="l-pass" name="Password" type="password" autocomplete="current-password" required><span class="field__error" id="l-pass-err" hidden></span></div>
           </div>
-          <button class="btn btn--primary" type="submit">Log in</button>
-          <p class="form__help" id="login-help" aria-live="polite"></p>
+          <button class="btn btn--primary" type="submit" disabled>Log in</button>
+          <p class="form__help" data-form-status aria-live="polite"></p>
         </form>
-          <p class="auth__aside"><a class="text-link" href="./support.html">Forgot your password?</a></p>
+          <p class="form__help">On this demo any password works, and it is never saved or sent.</p>
         </div>
-        <div class="auth__panel auth__panel--soft" data-reveal>
+        <div class="auth__panel">
           <h2 class="auth__title">New to FitSpark?</h2>
-          <form class="form" data-endpoint="" novalidate>
+          <form class="form" method="post" data-form="join">
           <div class="form__grid">
-            <div class="field"><label for="j-name">Full name</label><input id="j-name" name="j-name" type="text" autocomplete="name" required></div>
-            <div class="field"><label for="j-email">Email</label><input id="j-email" name="j-email" type="email" autocomplete="email" required></div>
-            <div class="field"><label for="j-phone">Mobile number</label><input id="j-phone" name="j-phone" type="tel" autocomplete="tel" required></div>
-            <div class="field"><label for="j-pass">Password</label><input id="j-pass" name="j-pass" type="password" autocomplete="new-password" required></div>
+            <div class="field"><label for="j-name">Full name</label><input id="j-name" name="Full name" type="text" autocomplete="name" required><span class="field__error" id="j-name-err" hidden></span></div>
+            <div class="field"><label for="j-email">Email</label><input id="j-email" name="Email" type="email" autocomplete="email" required><span class="field__error" id="j-email-err" hidden></span></div>
+            <div class="field"><label for="j-phone">Mobile number</label><input id="j-phone" name="Mobile number" type="tel" autocomplete="tel" pattern="[0-9+ ]{10,15}" required><span class="field__error" id="j-phone-err" hidden></span></div>
+            <div class="field"><label for="j-pass">Password</label><input id="j-pass" name="Password" type="password" autocomplete="new-password" required><span class="field__error" id="j-pass-err" hidden></span></div>
           </div>
-          <button class="btn btn--primary" type="submit">Create account</button>
-          <p class="form__help" id="join-help" aria-live="polite"></p>
+          <button class="btn btn--primary" type="submit" disabled>Create account</button>
+          <p class="form__help" data-form-status aria-live="polite"></p>
         </form>
         </div>
       </div>
@@ -77,11 +70,12 @@
 
   <footer class="footer">
     <div class="container">
-      <div class="footer__top">
-        <img class="footer__logo" src="https://myfitspark.com/static/media/logo.556aebab11198eac95f4a465be085fa7.svg" alt="MyFitSpark" width="140" height="34" loading="lazy">
-        <p class="footer__note">Free shipping across India.</p>
-      </div>
       <div class="footer__cols">
+        <div class="footer__brand">
+          <span class="logo" role="img" aria-label="MyFitSpark"></span>
+          <p>True specs. Nothing fake.</p>
+          <address>FitSpark India Pvt. Ltd.<br>Khasra no. 703/2, Rajinder Lakra Marg,<br>Mundka, Delhi 110041</address>
+        </div>
         <div>
           <h2 class="footer__head">Shop</h2>
           <ul>
@@ -92,54 +86,43 @@
           </ul>
         </div>
         <div>
-          <h2 class="footer__head">Support</h2>
+          <h2 class="footer__head">Help</h2>
           <ul>
-            <li><a href="./support.html#faq">FAQ</a></li>
-            <li><a href="./support.html#warranty">Warranty</a></li>
-            <li><a href="./policies.html#shipping">Shipping</a></li>
-            <li><a href="./support.html#contact">Contact</a></li>
+            <li><a href="./support.html#faq">Questions</a></li>
+            <li><a href="./support.html#warranty">Register a warranty</a></li>
+            <li><a href="tel:+9199999999">+91 9999 9999</a></li>
+            <li><a href="mailto:fitspark@example.com">fitspark@example.com</a></li>
           </ul>
         </div>
         <div>
-          <h2 class="footer__head">Company</h2>
+          <h2 class="footer__head">FitSpark</h2>
           <ul>
             <li><a href="./about.html">Our story</a></li>
             <li><a href="./blog.html">Journal</a></li>
-            <li><a href="./videos.html">Video reviews</a></li>
             <li><a href="https://www.instagram.com/my_fitspark/">Instagram</a></li>
             <li><a href="https://www.facebook.com/myfitspark/">Facebook</a></li>
           </ul>
         </div>
-        <address class="footer__addr">
-          FitSpark India Pvt. Ltd.<br>
-          Khasra no. 703/2, Rajinder Lakra Marg,<br>
-          Mundka, Delhi 110041<br>
-          <a href="mailto:support@myfitspark.com">support@myfitspark.com</a>
-        </address>
       </div>
       <div class="footer__legal">
-        <p>© 2019 to 2026 FitSpark India Pvt. Ltd. Surf photograph: <a href="https://commons.wikimedia.org/wiki/File:Henry_Espinoza_Panta_smashing_a_wave_at_Lobitos.jpg">Freddy Sinarahua</a>, CC BY-SA 4.0.</p>
+        <p>Demo design for FitSpark. This is not the official store, and orders are not real.</p>
         <ul>
+          <li><a href="./policies.html#shipping">Shipping</a></li>
+          <li><a href="./policies.html#returns">Returns</a></li>
+          <li><a href="./policies.html#warranty-policy">Warranty policy</a></li>
           <li><a href="./policies.html#privacy">Privacy</a></li>
           <li><a href="./policies.html#terms">Terms</a></li>
-          <li><a href="./policies.html#warranty-policy">Warranty policy</a></li>
-          <li><a href="./policies.html#returns">Returns</a></li>
         </ul>
       </div>
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js" defer></script>
-  <script src="./catalog.js?v=15" defer></script>
-  <script src="./main.js?v=15" defer></script>
-  <script src="./fx/magnetic.js?v=15" defer></script>
-  <script src="./fx/spotlight.js?v=15" defer></script>
-  <script src="./fx/glow.js?v=15" defer></script>
-  <script src="./fx/marquee.js?v=15" defer></script>
+  <script src="./vendor/gsap.min.js" defer></script>
+  <script src="./vendor/ScrollTrigger.min.js" defer></script>
+  <script src="./vendor/SplitText.min.js" defer></script>
+  <script src="./vendor/Flip.min.js" defer></script>
+  <script src="./vendor/lenis.min.js" defer></script>
+  <script src="./catalog.js?v=16" defer></script>
+  <script src="./main.js?v=16" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
