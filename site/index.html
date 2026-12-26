@@ -9,7 +9,7 @@
   <link rel="icon" href="./img/icon.png">
   <link rel="preload" as="font" type="font/woff2" href="./vendor/archivo.woff2" crossorigin>
   <link rel="preload" as="image" href="./img/hero/4.webp" media="(min-width: 60.01rem)" fetchpriority="high">
-  <link rel="stylesheet" href="./styles.css?v=16">
+  <link rel="stylesheet" href="./styles.css?v=17">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -74,13 +74,13 @@
 
     <section class="tiles" aria-label="Shop by category">
       <div class="container tiles__grid">
-          <a class="tile" href="./action-cameras.html"><img src="./img/p/dolphin-2-standard-1-s.webp" srcset="./img/p/dolphin-2-standard-1-s.webp 600w, ./img/p/dolphin-2-standard-1.webp 1200w" sizes="(max-width: 40rem) 40vw, 30vw" width="1200" height="900" alt="">
+          <a class="tile cat--action" href="./action-cameras.html"><img src="./img/cat/action-s.webp" srcset="./img/cat/action-s.webp 700w, ./img/cat/action.webp 1400w" sizes="33vw" width="1400" height="1050" alt="">
             <span class="tile__name">Action cameras</span>
             <span class="tile__from num">From ₹7,499</span></a>
-          <a class="tile" href="./dash-cameras.html"><img src="./img/p/dc-102-pro-1-s.webp" srcset="./img/p/dc-102-pro-1-s.webp 600w, ./img/p/dc-102-pro-1.webp 1200w" sizes="(max-width: 40rem) 40vw, 30vw" width="1200" height="900" alt="">
+          <a class="tile cat--dash" href="./dash-cameras.html"><img src="./img/cat/dash-s.webp" srcset="./img/cat/dash-s.webp 700w, ./img/cat/dash.webp 1400w" sizes="33vw" width="1400" height="1050" alt="">
             <span class="tile__name">Dash cameras</span>
             <span class="tile__from num">From ₹6,499</span></a>
-          <a class="tile" href="./projectors.html"><img src="./img/p/cinemagic-102-pro-1-s.webp" srcset="./img/p/cinemagic-102-pro-1-s.webp 600w, ./img/p/cinemagic-102-pro-1.webp 1200w" sizes="(max-width: 40rem) 40vw, 30vw" width="1200" height="900" alt="">
+          <a class="tile cat--projector" href="./projectors.html"><img src="./img/cat/projector-s.webp" srcset="./img/cat/projector-s.webp 700w, ./img/cat/projector.webp 1400w" sizes="33vw" width="1400" height="1050" alt="">
             <span class="tile__name">Projectors</span>
             <span class="tile__from num">From ₹16,999</span></a>
       </div>
@@ -233,38 +233,25 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="new-title">
-      <div class="container">
-        <h2 id="new-title" class="section-title">New: Dolphin 2.0</h2>
-        <div class="cards">
-          <article class="card" data-reveal>
-            <a class="card__media" href="./dolphin-2-standard.html" tabindex="-1" aria-hidden="true"><img src="./img/p/dolphin-2-standard-1-s.webp" srcset="./img/p/dolphin-2-standard-1-s.webp 600w, ./img/p/dolphin-2-standard-1.webp 1200w" sizes="(max-width: 40rem) 45vw, 22rem" width="1200" height="900" alt="" loading="lazy"></a>
-            <h3 class="card__name"><a href="./dolphin-2-standard.html">Dolphin 2.0 Standard Pack</a></h3>
-            <p class="card__best">Level video on rough rides and under water</p>
-            <p class="card__line">Real 4K, Horizon Lock EIS and 30 m waterproofing.</p>
-            <p class="card__price num">₹13,999 <span class="card__rated">New, not yet reviewed</span></p>
-            <a class="btn btn--primary btn--sm" href="./dolphin-2-standard.html" data-add="dolphin-2-standard">Add to cart</a>
-          </article>
-          <article class="card" data-reveal>
-            <a class="card__media" href="./dolphin-2-creator.html" tabindex="-1" aria-hidden="true"><img src="./img/p/dolphin-2-creator-1-s.webp" srcset="./img/p/dolphin-2-creator-1-s.webp 600w, ./img/p/dolphin-2-creator-1.webp 1200w" sizes="(max-width: 40rem) 45vw, 22rem" width="1200" height="900" alt="" loading="lazy"></a>
-            <h3 class="card__name"><a href="./dolphin-2-creator.html">Dolphin 2.0 Creator Pack</a></h3>
-            <p class="card__best">One kit with the mic, mounts and spare battery</p>
-            <p class="card__line">Real 4K and Horizon Lock EIS, with a wireless mic, dual charging dock and spare battery.</p>
-            <p class="card__price num">₹16,999 <span class="card__rated">New, not yet reviewed</span></p>
-            <a class="btn btn--primary btn--sm" href="./dolphin-2-creator.html" data-add="dolphin-2-creator">Add to cart</a>
-          </article>
-          <article class="card" data-reveal>
-            <a class="card__media" href="./wireless-mic.html" tabindex="-1" aria-hidden="true"><img src="./img/p/wireless-mic-1-s.webp" srcset="./img/p/wireless-mic-1-s.webp 600w, ./img/p/wireless-mic-1.webp 1200w" sizes="(max-width: 40rem) 45vw, 22rem" width="1200" height="900" alt="" loading="lazy"></a>
-            <h3 class="card__name"><a href="./wireless-mic.html">Wireless MIC WL-101</a></h3>
-            <p class="card__best">Clear voice on a Dolphin camera</p>
-            <p class="card__line">A wireless mic made for Dolphin cameras, 1.0 and 2.0.</p>
-            <p class="card__price num">₹1,999 <span class="card__rated">Rated 5.0 from 2 reviews</span></p>
-            <a class="btn btn--primary btn--sm" href="./wireless-mic.html" data-add="wireless-mic">Add to cart</a>
-          </article>
+    <section class="pack" aria-labelledby="pack-title">
+      <div class="container pack__inner">
+        <img class="pack__img" src="./img/p/dolphin-2-creator-1.webp" width="1200" height="900" alt="Dolphin 2.0 camera beside its wireless mic" loading="lazy">
+        <div class="pack__copy">
+          <h2 id="pack-title" class="section-title">What the Creator Pack adds</h2>
+          <p class="pack__lead">The same Dolphin 2.0 as the Standard Pack. For ₹3,000 more you also get:</p>
+          <dl class="pack__list">
+            <div><dt>Wireless mic</dt><dd>Clips to your shirt. ₹1,999 on its own.</dd></div>
+            <div><dt>Dual charging dock</dt><dd>Charges two batteries at once.</dd></div>
+            <div><dt>Spare battery</dt><dd>Up to 2 more hours of recording.</dd></div>
+          </dl>
+          <p class="pack__price num">₹16,999</p>
+          <div class="actions">
+            <a class="btn btn--ink" href="./dolphin-2-creator.html" data-add="dolphin-2-creator">Add to cart</a>
+            <a class="btn btn--outline" href="./dolphin-2-standard.html">See the Standard Pack</a>
+          </div>
         </div>
       </div>
     </section>
-
     <section class="section section--soft" aria-labelledby="quotes-title">
       <div class="container">
         <h2 id="quotes-title" class="section-title">From people who bought one</h2>
@@ -363,7 +350,7 @@
   <script src="./vendor/SplitText.min.js" defer></script>
   <script src="./vendor/Flip.min.js" defer></script>
   <script src="./vendor/lenis.min.js" defer></script>
-  <script src="./catalog.js?v=16" defer></script>
-  <script src="./main.js?v=16" defer onerror="document.documentElement.classList.remove('js')"></script>
+  <script src="./catalog.js?v=17" defer></script>
+  <script src="./main.js?v=17" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
