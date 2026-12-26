@@ -6,7 +6,7 @@ The cart keeps items in the browser; an order goes to FitSpark as a WhatsApp mes
 import html, json, pathlib, re, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from content import BEST, COMPARE, FEATS, SHOTS
+from content import BEST, COMPARE, FEATS, SHOTS, POSTS
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -14,7 +14,7 @@ SITE = ROOT / 'site'
 DATA = {d['file']: d for f in ('products.json', 'products_extra.json')  # extra: tools/extract_store.py
         for d in json.loads((ROOT / 'tools' / f).read_text(encoding='utf-8'))}
 E = html.escape
-V = 16  # bump when CSS or JS changes, so browsers load the new files
+V = 17  # bump when CSS or JS changes, so browsers load the new files
 UP = 'https://admin.myfitspark.com/uploads/product/'
 SMALL = UP + 'product_small_image/'
 
@@ -100,16 +100,6 @@ VIDEOS = [('n1MsuOuQ4YY', 'A first accident, caught on a FitSpark dash camera', 
           ('FbMBD14YiU4', 'Best 2.7K dual channel dash cam: DC-102 Pro+', 'Gizmobeep, 320K subscribers'),
           ('Jz4jSDE3Z3Q', 'Lumio Arc 7 against the CINEMAGIC 102 PRO', 'True Techy, 391K subscribers'),
           ('XtgxMoiEVHQ', 'CINEMAGIC 103 AIR review', 'Techiebeez India, 733K subscribers')]
-
-BLOG = [('Best projector for home: a buying guide for HD projectors', '17 March 2026'),
-        ('How dash cams improve road safety and driving records', '16 March 2026'),
-        ('Car dashboard camera prices: budget dash cams in 2026', '13 March 2026'),
-        ('Dash cam features to check before buying in India', '11 March 2026'),
-        ('Budget action cameras with 4K features', '7 March 2026'),
-        ('What to look for when choosing an action camera', '5 March 2026'),
-        ('The best vlogging camera for beginners', '28 February 2026'),
-        ('4K action cameras: what to know before buying', '25 February 2026'),
-        ('Couch, popcorn, CINEMAGIC: a movie night setup', '9 February 2026')]
 
 NAV = [('action-cameras', 'Action cameras'), ('dash-cameras', 'Dash cameras'), ('projectors', 'Projectors'), ('videos', 'Video reviews'), ('support', 'Support')]
 # The homepage scenes, all shot for the Dolphin 2.0: feature picture, tab, headline, sentence,
@@ -236,10 +226,19 @@ def webp_size(path):
     return f'width="{w}" height="{h}"'
 
 
+# The photograph at the top of each category page and on its homepage tile: which product's picture it comes from
+CAT_PHOTO = {'action': ('eagle-i12', 'feat10'), 'dash': ('dc-101-wifi-duo', 'feat0'), 'projector': ('cinemagic-101', 'slide0')}
+
+
 def feat_path(p, i):
     """Where a feature picture lives; the two Dolphin 2.0 packs share theirs."""
     slug = 'dolphin-2' if p['slug'].startswith('dolphin-2') else p['slug']
     return f'f/{slug}-{i}.webp'
+
+
+def cat_pic(key, sizes):
+    return (f'<img src="./img/cat/{key}-s.webp" srcset="./img/cat/{key}-s.webp 700w, ./img/cat/{key}.webp 1400w" sizes="{sizes}" '
+            f'width="1400" height="1050" alt="">')
 
 
 def rated(p):
@@ -307,7 +306,7 @@ def product(p):
             <h3 class="feature__title">{E(t)}</h3>
             <p>{E(x)}</p>
           </article>''' for i, t, x in FEATS[slug]) + '\n        </div>'
-    shots = range(1, len(SHOTS[slug]) + 2)
+    shots = range(1, 5)
     thumbs = ''.join(f'<li><a href="./img/p/{slug}-{n}.webp" data-shot{" aria-current=\"true\"" if n == 1 else ""} aria-label="Photo {n} of {len(shots)}">'
                      f'<img src="./img/p/{slug}-{n}-s.webp" width="600" height="450" alt=""></a></li>' for n in shots)
     specs = ''.join(f'\n          <div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in d['specs'])
@@ -369,7 +368,7 @@ def product(p):
         {overview}
       </div>
     </section>
-{vid}
+{creator_pack(own=True) if slug == 'dolphin-2-creator' else ''}{vid}
     <section class="section section--soft" id="specs" aria-labelledby="specs-title">
       <div class="container split">
         <h2 id="specs-title" class="section-title">Specs</h2>
@@ -410,13 +409,16 @@ def category(key):
         </div>
       </div>
     </section>''' if vids else ''
-    body = f'''    <section class="phead" aria-labelledby="ctitle">
+    body = f'''    <section class="cathead cat--{key}" aria-labelledby="ctitle">
+      {cat_pic(key, '(max-width: 60rem) 100vw, 56vw')}
       <div class="container">
-        <h1 id="ctitle" class="page-title">{c['name']}</h1>
-        <p class="lede">{E(c['line'])}</p>
+        <div class="cathead__copy">
+          <h1 id="ctitle" class="page-title">{c['name']}</h1>
+          <p class="lede">{E(c['line'])}</p>
+        </div>
       </div>
     </section>
-    <section class="section section--tight" aria-label="{c['name']}">
+    <section class="section" aria-label="{c['name']}">
       <div class="container">
         <div class="cards">{"".join(card(p, 'h2') for p in items)}
         </div>
@@ -447,12 +449,42 @@ QUOTES = [('The 4K footage looks crisp and detailed, and the stabilization is ge
           ('Gets the job done. Customer support are responsive and attend to your queries. Sound is very impressive.', 'Surya D', 'cinemagic-101')]
 
 
+def creator_pack(own=False):
+    """What the dearer Dolphin 2.0 pack adds: with a picture and the price on the homepage, only the list on its own page."""
+    p, extra = BY['dolphin-2-creator'], rupees(BY['dolphin-2-creator']) - rupees(BY['dolphin-2-standard'])
+    head = f'''<h2 id="pack-title" class="section-title">What the Creator Pack adds</h2>
+          <p class="pack__lead">The same Dolphin 2.0 as the Standard Pack. For ₹{extra:,} more you also get:</p>'''
+    left = f'''<div class="pack__copy">
+          {head}
+          <a class="btn btn--outline" href="./dolphin-2-standard.html">See the Standard Pack</a>
+        </div>''' if own else f'<img class="pack__img" src="./img/p/{p["slug"]}-1.webp" width="1200" height="900" alt="Dolphin 2.0 camera beside its wireless mic" loading="lazy">'
+    buy = '' if own else f'''
+          <p class="pack__price num">₹{p['price']}</p>
+          <div class="actions">
+            <a class="btn btn--ink" href="./{p['slug']}.html" data-add="{p['slug']}">Add to cart</a>
+            <a class="btn btn--outline" href="./dolphin-2-standard.html">See the Standard Pack</a>
+          </div>'''
+    return f'''    <section class="pack" aria-labelledby="pack-title">
+      <div class="container pack__inner">
+        {left}
+        <div class="pack__copy">
+          {'' if own else head}
+          <dl class="pack__list">
+            <div><dt>Wireless mic</dt><dd>Clips to your shirt. ₹{BY['wireless-mic']['price']} on its own.</dd></div>
+            <div><dt>Dual charging dock</dt><dd>Charges two batteries at once.</dd></div>
+            <div><dt>Spare battery</dt><dd>Up to 2 more hours of recording.</dd></div>
+          </dl>{buy}
+        </div>
+      </div>
+    </section>'''
+
+
 def home():
     tiles = ''.join(f'''
-          <a class="tile" href="./{CATS[k]['slug']}.html">{pic(s, sizes='(max-width: 40rem) 40vw, 30vw', lazy=False)}
-            <span class="tile__name">{CATS[k]['name']}</span>
+          <a class="tile cat--{k}" href="./{c['slug']}.html">{cat_pic(k, '33vw')}
+            <span class="tile__name">{c['name']}</span>
             <span class="tile__from num">From ₹{min((p for p in PRODUCTS if p['cat'] == k and p['slug'] != 'wireless-mic'), key=rupees)['price']}</span></a>'''
-                    for k, s in (('action', 'dolphin-2-standard'), ('dash', 'dc-102-pro'), ('projector', 'cinemagic-102-pro')))
+                    for k, c in CATS.items())
     tabs = ''.join(f'''
           <button class="tab" role="tab" id="tab-{k}" aria-controls="panel-{k}" aria-selected="{'true' if k == 'action' else 'false'}"{'' if k == 'action' else ' tabindex="-1"'} data-tab="{k}">{c['name']}</button>''' for k, c in CATS.items())
     panels = ''.join(f'''
@@ -524,14 +556,7 @@ def home():
       </div>
     </section>
 
-    <section class="section" aria-labelledby="new-title">
-      <div class="container">
-        <h2 id="new-title" class="section-title">New: Dolphin 2.0</h2>
-        <div class="cards">{"".join(card(BY[s]) for s in ('dolphin-2-standard', 'dolphin-2-creator', 'wireless-mic'))}
-        </div>
-      </div>
-    </section>
-
+{creator_pack()}
     <section class="section section--soft" aria-labelledby="quotes-title">
       <div class="container">
         <h2 id="quotes-title" class="section-title">From people who bought one</h2>
@@ -694,7 +719,9 @@ def videos():
 
 
 def blog():
-    rows = ''.join(f'\n          <li class="post"><span class="post__title">{E(t)}</span><span class="post__date">{d}</span></li>' for t, d in BLOG)
+    rows = ''.join(f'''
+          <li class="post"><img class="post__img" src="./img/f/{img}.webp" {webp_size(SITE / 'img' / 'f' / f'{img}.webp')} alt="" loading="lazy">
+            <div><h2 class="post__title"><a href="./journal-{slug}.html">{E(t)}</a></h2><p class="post__lead">{E(lead)}</p><p class="post__date">{d}</p></div></li>''' for slug, t, d, img, lead, _, _ in POSTS)
     body = f'''    <section class="phead" aria-labelledby="btitle">
       <div class="container">
         <h1 id="btitle" class="page-title">Journal</h1>
@@ -703,12 +730,41 @@ def blog():
     </section>
     <section class="section section--tight" aria-label="Posts">
       <div class="container">
-        <ul class="posts">{rows}
+        <ul class="posts posts--guides">{rows}
         </ul>
       </div>
     </section>
 '''
     page('blog', 'Journal: buying guides | MyFitSpark', 'Guides to choosing an action camera, a dash cam or a home projector in India.', body)
+
+
+def article(slug, title, date, img, lead, parts, picks):
+    prices = {k: v['price'] for k, v in BY.items()}
+    text = ''.join(f'''
+          <h2 class="guide__head">{E(h.format_map(prices))}</h2>
+          <p>{E(x.format_map(prices))}</p>''' for h, x in parts)
+    body = f'''    <article aria-labelledby="gtitle">
+      <div class="container guide">
+        <header class="guide__top">
+          <p class="crumb"><a href="./blog.html">Journal</a></p>
+          <h1 id="gtitle" class="page-title">{E(title)}</h1>
+          <p class="lede">{E(lead)}</p>
+          <p class="post__date">{date}</p>
+        </header>
+        <img class="guide__img" src="./img/f/{img}.webp" {webp_size(SITE / 'img' / 'f' / f'{img}.webp')} alt="">
+        <div class="guide__text">{text}
+        </div>
+      </div>
+    </article>
+    <section class="section section--rule" aria-labelledby="picks-title">
+      <div class="container">
+        <h2 id="picks-title" class="section-title">In this guide</h2>
+        <div class="cards">{"".join(card(BY[s]) for s in picks)}
+        </div>
+      </div>
+    </section>
+'''
+    page(f'journal-{slug}', f'{title} | MyFitSpark', lead, body)
 
 
 POLICIES = [
@@ -882,5 +938,7 @@ if __name__ == '__main__':
         product(p)
     for k in CATS:
         category(k)
+    for post in POSTS:
+        article(*post)
     home(); support(); about(); videos(); blog(); policies(); cart_page(); checkout_page(); login_page(); catalog()
-    print('built', len(PRODUCTS) + len(CATS) + 9, 'pages')
+    print('built', len(PRODUCTS) + len(CATS) + len(POSTS) + 9, 'pages')

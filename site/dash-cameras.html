@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="./img/icon.png">
   <link rel="preload" as="font" type="font/woff2" href="./vendor/archivo.woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=16">
+  <link rel="stylesheet" href="./styles.css?v=17">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -25,13 +25,16 @@
     </div>
   </header>
   <main id="main">
-    <section class="phead" aria-labelledby="ctitle">
+    <section class="cathead cat--dash" aria-labelledby="ctitle">
+      <img src="./img/cat/dash-s.webp" srcset="./img/cat/dash-s.webp 700w, ./img/cat/dash.webp 1400w" sizes="(max-width: 60rem) 100vw, 56vw" width="1400" height="1050" alt="">
       <div class="container">
-        <h1 id="ctitle" class="page-title">Dash cameras</h1>
-        <p class="lede">Front and rear recording, with ADAS on the Pro models.</p>
+        <div class="cathead__copy">
+          <h1 id="ctitle" class="page-title">Dash cameras</h1>
+          <p class="lede">Front and rear recording, with ADAS on the Pro models.</p>
+        </div>
       </div>
     </section>
-    <section class="section section--tight" aria-label="Dash cameras">
+    <section class="section" aria-label="Dash cameras">
       <div class="container">
         <div class="cards">
           <article class="card" data-reveal>
@@ -171,7 +174,7 @@
   <script src="./vendor/SplitText.min.js" defer></script>
   <script src="./vendor/Flip.min.js" defer></script>
   <script src="./vendor/lenis.min.js" defer></script>
-  <script src="./catalog.js?v=16" defer></script>
-  <script src="./main.js?v=16" defer onerror="document.documentElement.classList.remove('js')"></script>
+  <script src="./catalog.js?v=17" defer></script>
+  <script src="./main.js?v=17" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
